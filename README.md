@@ -1,79 +1,114 @@
-# NVDA Bible Add-on — Amharic & English with Strong's & Young's Concordance
+# bible-amharic — NVDA Bible Add-on (Amharic & English) with Strong's & Analytical Concordance
 
-An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studying the Holy Scriptures in **Amharic** and **English (KJV)**, bundled with an offline **Strong's Exhaustive Concordance** (Hebrew & Greek), **Young's Literal Translation (YLT, 1898)**, and an **Analytical Root-Occurrence Index**.
+An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studying the Holy Scriptures in **Amharic** and **English (KJV)**, bundled with an offline **Strong's Exhaustive Concordance** (Hebrew & Greek), a clean **Analytical Concordance Index** (built on Robert Young's analytical method: subdividing each English KJV word into every distinct Hebrew/Greek root behind it), **Bookmarks & Notes**, **Dual-Language Verse Peek**, and **Amharic Book Names & Go-To Abbreviations**.
 
-**Version:** `2026.12.25`  
-**Minimum NVDA Version:** `2024.1.0` | **Last Tested:** `2025.3.2`
+**Add-on Name:** `bible-amharic`  
+**Version:** `2026.12.26`  
+**Minimum NVDA Version:** `2024.1.0` | **Last Tested:** `2026.1`  
+**Repository:** [woreda/nvda-bible-amharic-concordance](https://github.com/woreda/nvda-bible-amharic-concordance)
 
 ## Credits & Attribution
 
-- **Amharic Integration, Verse Audit & Patching, Language Cleanup, Bug Fixes & Concordance Features:** **Abate Tsegaye** ([woreda](https://github.com/woreda))
+- **Amharic Integration, Verse Audit & Cleanup, Language Cleanup, Bug Fixes, Bookmarks, Amharic Book Names & Concordance Features:** **Abate Tsegaye** ([woreda](https://github.com/woreda))
 - **Original NVDA Bible Add-on Developer:** **Alexandr Halimon** (`halimon.alexandr@gmail.com`)
   - Original Repository: [Halimon-Alexandr/nvda-bible-plugin](https://github.com/Halimon-Alexandr/nvda-bible-plugin)
 
 ## Download & Installation
 
-1. Download **`bible-2026.12.25.nvda-addon`** from the [Releases](https://github.com/woreda/nvda-bible-amharic-concordance/releases/latest) page.
+1. Download **`bible-amharic-2026.12.26.nvda-addon`** from the [Releases](https://github.com/woreda/nvda-bible-amharic-concordance/releases/latest) page.
 2. Open the `.nvda-addon` file to install it in NVDA, then restart NVDA.
 3. Press **`NVDA+X`** to open the Bible window.
 
+*(This add-on uses its own internal ID `bible-amharic`, Python module `globalPlugins/bible_amharic`, and config file `bible-amharic.json` — automatically migrating from legacy `bible.json` if present — so it won't conflict with the original `bible` add-on.)*
+
 ## Key Features
 
-- **Amharic & English only:** Pre-integrated 66-book Amharic Bible and English KJV Bible. All other language UI files and help documentation have been removed, and Amharic UI translations (`locale/am`) and documentation (`doc/am`) have been added.
-- **Offline Strong's & Young's Concordance (`Ctrl+Shift+S`):**
-  - Displays the current verse in **Amharic**, **English (KJV)**, **Young's Literal Translation (YLT, 1898)**, and **KJV tagged with Strong's numbers**.
+- **Amharic & English only:** Pre-integrated 66-book Amharic Bible (with real Amharic book names like `ኦሪት ዘፍጥረት` and Amharic Go-To abbreviations like `ዘፍ 1:1`, `መዝ 23:1`, `ዮሐ 3:16`) and English KJV Bible.
+- **Offline Strong's & Analytical Concordance (`Ctrl+Shift+S`):**
+  - Displays the current verse in **Amharic**, **English (KJV)**, and **KJV tagged with Strong's numbers**.
   - Breaks down every **Hebrew/Aramaic** (Old Testament) or **Greek** (New Testament) word with Strong's ID, original lemma, transliteration, pronunciation, derivation, Strong's definition, KJV usage, occurrence count, and open-source **English–Amharic dictionary glosses**.
+  - Step **Previous / Next Verse (`Alt+Left` / `Alt+Right`)** directly inside the Concordance dialog without closing it.
   - Switch display mode between *Both (English & Amharic)*, *English only*, or *Amharic only*.
-- **Concordance Search (`Ctrl+Shift+Y`):**
-  - Search offline by Strong's ID (`H7225`, `G26`), Hebrew/Greek lemma, English keyword, **Amharic keyword** (e.g., `ፍቅር`), or **Young's Literal Translation** text.
+  - Copy the verse in **Amharic + English (KJV)** with one click.
+- **Analytical & Strong's Concordance Search (`Ctrl+Shift+Y`):**
+  - **Analytical Concordance mode (Young's method):** Enter any English KJV word (e.g., `love`, `world`, `hell`, `spirit`, `created`) to see **every distinct Hebrew/Greek original word** translated as that English word, ranked by count, with clean UTF-8 lemma, transliteration, literal meaning, and Amharic gloss. Press `Enter` to list all verses for that root.
+  - **Strong's Lexicon mode:** Search offline by Strong's ID (`H7225`, `G26`), Hebrew/Greek lemma, English keyword, or **Amharic keyword** (e.g., `ፍቅር`).
 - **Analytical Root Occurrences:**
   - Select any Hebrew or Greek word inside the Concordance dialog to list up to 500 verses where that root appears and jump straight to any verse (`Enter` or `Ctrl+Enter` for a new tab).
-- **Scripture Navigation & Study Tools:**
-  - Multi-tab reading, book/chapter/translation switching, verse jump (`0–9`), parallel references (`Ctrl+Shift+L`), copy verse with reference (`Ctrl+Shift+C`), Bible search (`Ctrl+F`, with optional Gemini AI search), reading plans (`Ctrl+R`), verse numbering toggle (`Ctrl+H`), and adjustable font size (`Ctrl++` / `Ctrl+-`).
+- **Dual-Language Verse Peek (`Ctrl+D`) & Bilingual Copy (`Ctrl+Shift+E`):**
+  - Press `Ctrl+D` to immediately hear the current verse in the *other* language without switching translations.
+  - Press `Ctrl+Shift+E` to copy the current verse in both Amharic and English (KJV).
+- **Bookmarks & Personal Verse Notes (`Ctrl+B` / `Ctrl+Shift+B`):**
+  - Press `Ctrl+B` to bookmark or unbookmark the current verse.
+  - Press `Ctrl+Shift+B` to open the Bookmarks & Notes manager to read/edit notes, jump to saved verses, delete entries, or export everything to a `.txt` file.
+- **Reading History (`Alt+Left` / `Alt+Right`):**
+  - Step backward and forward through recently visited references.
+- **Automatic & Manual Updates from GitHub:**
+  - Enabled by default, checking `woreda/nvda-bible-amharic-concordance/releases/latest`. Also accessible anytime via **Help → Check for updates** or **Settings → Bible → Check for updates now**.
+- **Full Scripture Navigation:**
+  - Multi-tab reading, book/chapter/translation switching, quick verse jump (`0–9`), parallel references (`Ctrl+Shift+L`), Bible search (`Ctrl+F`, with optional Gemini AI search), reading plans (`Ctrl+R`), verse numbering toggle (`Ctrl+H`), and adjustable font size (`Ctrl++` / `Ctrl+-`).
 
 ## Main Hotkeys
 
 | Action | Shortcut |
 | --- | --- |
 | Open Bible window | `NVDA+X` |
-| Strong's & Young's Concordance (current verse) | `Ctrl+Shift+S` |
+| Strong's & Analytical Concordance (current verse) | `Ctrl+Shift+S` |
 | Search Concordance | `Ctrl+Shift+Y` |
+| Speak current verse in the other language | `Ctrl+D` |
+| Copy current verse in both Amharic & English | `Ctrl+Shift+E` |
+| Add / remove bookmark | `Ctrl+B` |
+| Open Bookmarks & Notes manager | `Ctrl+Shift+B` |
+| Back / forward in reading history | `Alt+Left` / `Alt+Right` |
 | Parallel references | `Ctrl+Shift+L` |
 | Copy verse/selection with reference | `Ctrl+Shift+C` |
 | Next / previous book | `B` / `Shift+B` |
 | Next / previous chapter | `C` / `Shift+C` |
-| Next / previous translation (Amharic / English) | `T` / `Shift+T` |
+| Next / previous translation (`Amharic Bible` / `KJV`) | `T` / `Shift+T` |
 | Jump 5 / 10 verses | `PageUp`/`PageDown` / `Ctrl+PageUp`/`Ctrl+PageDown` |
 | Quick jump to verse number | Digits `0–9` |
 | Search in Bible / Search on page | `Ctrl+F` / `Ctrl+Shift+F` (`F3` / `Shift+F3`) |
-| Go to reference | `Ctrl+L` |
+| Go to reference (Amharic or English abbreviations) | `Ctrl+L` |
 | Reading plans | `Ctrl+R` |
 | New tab / Close tab / Switch tab | `Ctrl+T` / `Ctrl+W` / `Ctrl+Tab` or `Ctrl+1..9` |
 | Show/hide verse numbers | `Ctrl+H` |
 | Font size up / down | `Ctrl++` / `Ctrl+-` |
 | Help / Close | `F1` / `Esc` or `Alt+F4` |
 
-## What's Improved in `2026.12.25`
+## What's New in `2026.12.26`
 
-- **Amharic Bible Verse Audit & Repair:** Audited all 31,102 verses against KJV; repaired **734 missing, blank, or shifted verses** (719 from [`biniama/ethiopic-bible-data`](https://github.com/biniama/ethiopic-bible-data) and 15 from [`wordproject.org`](https://www.wordproject.org/bibles/am/), including Genesis 14:23–24, Exodus 34:26–35, Ezra 10:38, Song of Solomon 6:13, and Jeremiah 36:32), bringing non-empty verses from `30,362` to **`31,085 / 31,102`** (`0` missing keys; the remaining 17 blank entries correspond to standard Hebrew/Amharic versification differences already present in adjacent verses/chapters such as Job 41, Hosea 1:10–11, Hosea 11:12, and 2 Kings 11:21).
-- **Offline Concordance Database (`concordance.db`, 22.21 MB):**
+- **Replaced Young's Literal Translation (YLT) with a true Analytical Concordance Index (Young's method):** Removed YLT from `concordance.db` (reducing size from 22.21 MB to **19.06 MB**!) and added `analytical_map` with **38,938 English word → distinct Hebrew/Greek root mappings** (e.g. `love` → `G26 ἀγάπη x85`, `H157 אָהַב x74`, `G25 ἀγαπάω x72`, `H160 אַהֲבָה x32`, `G5368 φιλέω x10`).
+- **Renamed add-on to `bible-amharic`** (`manifest.ini`, package `bible-amharic-2026.12.26.nvda-addon`, Python folder `globalPlugins/bible_amharic`, config `bible-amharic.json` with auto-migration from `bible.json`, and updater temp file). GitHub repository name remains `woreda/nvda-bible-amharic-concordance`.
+- **NVDA `2026.1` compatibility:** Updated `lastTestedNVDAVersion` to `2026.1`.
+- **Updates enabled from this repo:** Switched updater endpoint to `woreda/nvda-bible-amharic-concordance/releases/latest`, enabled auto-check by default, hardened download/cleanup handling, and added manual **Check for updates** controls in Help menu and Settings.
+- **Amharic Book Names & Go-To Abbreviations:** Added all 66 standard Amharic book names (`amharic_book_names.json`) and bilingual Amharic + English Go-To abbreviations (`book_abbreviations.json`, e.g., `ዘፍ 1:1`, `መዝ 23:1`, `ዮሐ 3:16`). Clean display name `Amharic Bible`.
+- **Amharic Bible Text Cleanup:** Removed all 42 trailing footnote letters, leaked `q`/`q2` footnotes (Genesis 15:14, 32:32), HTML `<br` tag (Micah 6:16), ASCII `<<`/`>>` quotes (replaced with `«`/`»`), SERA/PowerGeez Latin OCR leaks (Genesis 32 & 41, Isaiah 19, Jeremiah, Ezekiel, Hosea, Joel, Proverbs, 1 Kings, 1 Corinthians), `[see v2]` placeholders (Exodus 10:1, 33:1, Isaiah 10:1), and extra spaces — **0 Latin/HTML/replacement-character artifacts remain** across all 31,085 Amharic verses!
+- **New Study Features:**
+  - **Bookmarks & Personal Verse Notes** (`Ctrl+B` / `Ctrl+Shift+B`) with UTF-8 storage and `.txt` export.
+  - **Dual-Language Verse Peek** (`Ctrl+D`) and **Bilingual Copy** (`Ctrl+Shift+E`).
+  - **Reading History Back/Forward** (`Alt+Left` / `Alt+Right`).
+  - **Previous / Next Verse stepping** (`Alt+Left` / `Alt+Right`) and **Copy Verse (AM+EN)** inside the Concordance dialog.
+
+## What Was Improved in `2026.12.25`
+
+- **Amharic Bible Verse Audit & Repair:** Audited all 31,102 verses against KJV; repaired **734 missing, blank, or shifted verses** (719 from [`biniama/ethiopic-bible-data`](https://github.com/biniama/ethiopic-bible-data) and 15 from [`wordproject.org`](https://www.wordproject.org/bibles/am/)), bringing non-empty verses from `30,362` to **`31,085 / 31,102`** (`0` missing keys; remaining 17 blank entries correspond to standard Hebrew/Amharic versification differences already present in adjacent verses/chapters).
+- **Offline Concordance Database (`concordance.db`, 19.06 MB):**
   - 8,674 Hebrew/Aramaic + 5,523 Greek Strong's entries
   - 31,102 Strong's-tagged KJV verses
-  - 31,102 Young's Literal Translation (1898) verses
+  - 38,938 analytical `(English word → distinct Hebrew/Greek root)` mappings
   - 313,580 verse-level root occurrences
   - 17,897 English–Amharic dictionary headwords (matching 11,011 / 14,197 Strong's entries = 77.6%)
-- **Language Cleanup:** Removed `bg`, `cs`, `pl`, `pt_BR`, `ru`, `uk` locales and docs; added `locale/am` (`nvda.po` / `nvda.mo` / `manifest.ini`), `doc/am/`, and `doc/style.css`; renamed `GlobalPlugins/` → `globalPlugins/`.
-- **Bug Fixes & Stability:** Fixed plugin `terminate()` cleanup, `wx.PyDeadObjectError` compatibility, thread-safe download progress dialogs, non-blocking startup (removed synchronous GitHub requests from `Settings.__init__`), numeric tuple version comparison, missing `ReadingPlanManagerDialog` crash, `UnboundLocalError` bugs (`conn`, `abbreviations`), `winsound.Beep` on GUI thread, `ReadingPlanPanel` cursor offset double-counting, and disabled upstream auto-updates by default.
+- **Language Cleanup:** Removed `bg`, `cs`, `pl`, `pt_BR`, `ru`, `uk` locales and docs; added `locale/am`, `doc/am/`, and `doc/style.css`; renamed `GlobalPlugins/` → `globalPlugins/`.
+- **Bug Fixes & Stability:** Fixed plugin `terminate()` cleanup, `wx.PyDeadObjectError` compatibility, thread-safe download progress dialogs, non-blocking startup, tuple-based version comparison, missing `ReadingPlanManagerDialog` crash, `UnboundLocalError` bugs (`conn`, `abbreviations`), `winsound.Beep` on GUI thread, and `ReadingPlanPanel` cursor offset double-counting.
 
 ## Data Sources & Licenses
 
 - **Add-on Code:** [GPL 2](https://www.gnu.org/licenses/gpl-2.0.html) (original codebase by Alexandr Halimon).
 - **Strong's Hebrew & Greek Dictionaries:** [Open Scriptures Strong's](https://github.com/openscriptures/strongs) (James Strong 1890/1894, Public Domain; digital compilation CC-BY-SA).
 - **Strong's-tagged KJV (1769):** [mattatanner/kjv_strongs](https://github.com/mattatanner/kjv_strongs) (Public Domain text).
-- **Young's Literal Translation (YLT, 1898):** Robert Young (Public Domain, via [thiagobodruk/bible](https://github.com/thiagobodruk/bible)).
 - **English–Amharic Dictionary Glosses:** [admas-net/dictionaries](https://github.com/admas-net/dictionaries) (CC0 1.0 Universal) and NMSU-Say from [geezorg/data](https://github.com/geezorg/data) (CC-BY-SA 4.0).
 - **Amharic Bible Repairs:** [biniama/ethiopic-bible-data](https://github.com/biniama/ethiopic-bible-data) and [WordProject Amharic Bible](https://www.wordproject.org/bibles/am/).
-- **Note on Young's Analytical Concordance:** Robert Young's 1879 printed *Analytical Concordance to the Bible* is archived online primarily as OCR scans ([archive.org](https://archive.org/details/analyticalconcor00inyoun)) rather than a clean structured database. This add-on therefore pairs **Young's Literal Translation (YLT)** with an instant **Strong's-based Analytical Root-Occurrence Index**.
+- **Why Young's Analytical Index Instead of Raw 1879 OCR:** We inspected all public-domain copies of Robert Young's *Analytical Concordance to the Bible* on Internet Archive (`analyticalconcor00inyoun`, `analyticalconco00youn`, `analyticalconcor00youn_0`, `bwb_T3-CBR-568`). Every scan's OCR garbles Hebrew/Greek lemmas (`MiT^n`, `&y&`, `amya`) and verse numbers (`1 7.`, `2o.`, `63. ib`), making raw OCR unusable for screen-reader users. Instead, we built a **clean, verified Analytical Concordance index** following Young's exact analytical method from KJV+Strong's tagged verses and Open Scriptures Hebrew/Greek dictionaries.
 
 ## Full Documentation
 

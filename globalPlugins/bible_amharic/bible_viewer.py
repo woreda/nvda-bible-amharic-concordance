@@ -17,6 +17,7 @@ from threading import Event
 from queueHandler import queueFunction, eventQueue
 from .settings import Settings
 from .concordance import ConcordanceDialog, ConcordanceSearchDialog
+from .bookmarks import BookmarksDialog
 
 user_config_dir = globalVars.appArgs.configPath
 plugin_dir = os.path.dirname(__file__)
@@ -64,7 +65,7 @@ class BibleTab:
 
 
 class BibleFrame(wx.Frame):
-    def __init__(self, parent, title, settings):
+    def __init__(self, parent, title, settings, update_manager=None):
         display_size = wx.DisplaySize()
         width = int(display_size[0] * 0.9)
         height = int(display_size[1] * 0.9)
@@ -75,6 +76,7 @@ class BibleFrame(wx.Frame):
         self.Centre()
         
         self.settings = settings
+        self.update_manager = update_manager
         self.show_verse_numbers = self.settings.get_show_verse_numbers()
         self.tabs = []
         self.current_tab_index = 0
@@ -118,6 +120,9 @@ class BibleFrame(wx.Frame):
         self.last_search_text = ""
         self.last_case_sensitive = False
         self.last_whole_word = False
+        self._nav_history = []
+        self._nav_history_pos = -1
+        self._in_history_nav = False
 
 
     def create_bible_panel(self):
@@ -253,7 +258,7 @@ class BibleFrame(wx.Frame):
             if os.path.isdir(os.path.join(TRANSLATIONS_PATH, name))
         ]
         tab.translation_mapping = {
-            re.sub(r"^[A-Za-z]+(\s*-\s*)", "", t).strip(): t
+            re.sub(r"^[A-Za-z]+(\s*-\s*)", "", t).strip().replace("_", " "): t
             for t in all_translations
         }
         return list(tab.translation_mapping.keys())
@@ -529,6 +534,36 @@ class BibleFrame(wx.Frame):
                 self.show_concordance_search_dialog()
             return
 
+        if ctrl_down and shift_down and key_code == ord('B'):
+            if self.current_mode == "bible":
+                self.show_bookmarks_dialog()
+            return
+
+        if ctrl_down and shift_down and key_code == ord('E'):
+            if self.current_mode == "bible":
+                self.copy_bilingual_verse()
+            return
+
+        if event.AltDown() and not ctrl_down and key_code == wx.WXK_LEFT:
+            if self.current_mode == "bible":
+                self.navigate_history(-1)
+            return
+
+        if event.AltDown() and not ctrl_down and key_code == wx.WXK_RIGHT:
+            if self.current_mode == "bible":
+                self.navigate_history(1)
+            return
+
+        if ctrl_down and not shift_down and key_code == ord('D'):
+            if self.current_mode == "bible":
+                self.peek_other_language_verse()
+            return
+
+        if ctrl_down and not shift_down and key_code == ord('B'):
+            if self.current_mode == "bible":
+                self.toggle_bookmark_current_verse()
+            return
+
         if ctrl_down and shift_down and key_code == ord('F'):
             self.search_dialog.show()
             return
@@ -737,6 +772,86 @@ class BibleFrame(wx.Frame):
         dlg.ShowModal()
         dlg.Destroy()
 
+    def _record_history(self, book_idx, chapter, verse):
+        if self._in_history_nav:
+            return
+        entry = (int(book_idx), int(chapter), int(verse))
+        if 0 <= self._nav_history_pos < len(self._nav_history):
+            if self._nav_history[self._nav_history_pos] == entry:
+                return
+            self._nav_history = self._nav_history[: self._nav_history_pos + 1]
+        self._nav_history.append(entry)
+        if len(self._nav_history) > 100:
+            self._nav_history = self._nav_history[-100:]
+        self._nav_history_pos = len(self._nav_history) - 1
+
+    def navigate_history(self, delta):
+        target = self._nav_history_pos + delta
+        if target < 0 or target >= len(self._nav_history):
+            ui.message(_("No more history."))
+            return
+        self._nav_history_pos = target
+        b_idx, ch, vs = self._nav_history[target]
+        self._in_history_nav = True
+        try:
+            self.navigate_to_verse_link(b_idx, ch, vs, open_in_main=True)
+        finally:
+            self._in_history_nav = False
+        ui.message(f"{self.get_book_display_name(b_idx)} {ch}:{vs}")
+
+    def peek_other_language_verse(self):
+        book_idx = self.book_combo.GetSelection()
+        chapter_str = self.chapter_combo.GetValue()
+        verse_num = self.get_current_verse()
+        if book_idx == wx.NOT_FOUND or not chapter_str or not verse_num:
+            ui.message(_("Please select a verse first."))
+            return
+        cur_trans = (self.translation_combo.GetValue() or "").lower()
+        target_lang = "English" if "amharic" in cur_trans else "Amharic"
+        text = self.settings.get_translation_verse(target_lang, book_idx, int(chapter_str), int(verse_num))
+        if text:
+            ui.message(f"{target_lang}: {text}")
+        else:
+            ui.message(_("Verse not found in the other language."))
+
+    def copy_bilingual_verse(self):
+        book_idx = self.book_combo.GetSelection()
+        chapter_str = self.chapter_combo.GetValue()
+        verse_num = self.get_current_verse()
+        if book_idx == wx.NOT_FOUND or not chapter_str or not verse_num:
+            ui.message(_("Please select a verse first."))
+            return
+        ch, vs = int(chapter_str), int(verse_num)
+        bname = self.get_book_display_name(book_idx)
+        am = self.settings.get_translation_verse("Amharic", book_idx, ch, vs)
+        en = self.settings.get_translation_verse("English", book_idx, ch, vs)
+        parts = [f"{bname} {ch}:{vs}"]
+        if am:
+            parts.append(f"AM: {am}")
+        if en:
+            parts.append(f"KJV: {en}")
+        if wx.TheClipboard.Open():
+            wx.TheClipboard.SetData(wx.TextDataObject("\n".join(parts)))
+            wx.TheClipboard.Close()
+            ui.message(_("Copied."))
+
+    def toggle_bookmark_current_verse(self):
+        ref = self.get_current_verse_ref()
+        if not ref:
+            ui.message(_("Please select a verse first."))
+            return
+        if self.settings.is_bookmarked(ref):
+            self.settings.remove_bookmark(ref)
+            ui.message(_("Bookmark removed."))
+        else:
+            self.settings.add_bookmark(ref)
+            ui.message(_("Bookmark added."))
+
+    def show_bookmarks_dialog(self):
+        dlg = BookmarksDialog(self, self)
+        dlg.ShowModal()
+        dlg.Destroy()
+
 
     def get_current_verse_ref(self):
         current_verse = self.get_current_verse()
@@ -760,8 +875,18 @@ class BibleFrame(wx.Frame):
         copy_item = menu.Append(wx.ID_COPY, _("Copy text with verses reference"))
         self.Bind(wx.EVT_MENU, self.on_copy, copy_item)
 
+        copy_bi_item = menu.Append(wx.ID_ANY, _("Copy verse (Amharic & English)") + "\tCtrl+Shift+E")
+        self.Bind(wx.EVT_MENU, lambda e: self.copy_bilingual_verse(), copy_bi_item)
+
+        peek_item = menu.Append(wx.ID_ANY, _("Speak verse in other language") + "\tCtrl+D")
+        self.Bind(wx.EVT_MENU, lambda e: self.peek_other_language_verse(), peek_item)
+
+        bm_label = _("Remove bookmark") if (verse_ref and self.settings.is_bookmarked(verse_ref)) else _("Add bookmark")
+        bm_item = menu.Append(wx.ID_ANY, bm_label + "\tCtrl+B")
+        self.Bind(wx.EVT_MENU, lambda e: self.toggle_bookmark_current_verse(), bm_item)
+
         conc_item = menu.Append(
-            wx.ID_ANY, _("Strong's & Young's Concordance") + "\tCtrl+Shift+S"
+            wx.ID_ANY, _("Strong's & Analytical Concordance") + "\tCtrl+Shift+S"
         )
         self.Bind(wx.EVT_MENU, lambda e: self.show_concordance_dialog(), conc_item)
 
@@ -886,7 +1011,7 @@ class BibleFrame(wx.Frame):
         ]
         if self.current_tab:
             self.current_tab.translation_mapping = {
-                re.sub(r"^[A-Za-z]+(\s*-\s*)", "", t).strip(): t
+                re.sub(r"^[A-Za-z]+(\s*-\s*)", "", t).strip().replace("_", " "): t
                 for t in all_translations
             }
             return list(self.current_tab.translation_mapping.keys())
@@ -1112,10 +1237,14 @@ class BibleFrame(wx.Frame):
         book_files = [
             file
             for file in os.listdir(translation_path)
-            if file.endswith(".json") and file not in ["parallel.json", "book_abbreviations.json"]
+            if file.endswith(".json") and file not in ["parallel.json", "book_abbreviations.json", "amharic_book_names.json"]
         ]
         book_files.sort()
         books = [file.split(". ", 1)[-1].replace(".json", "") for file in book_files]
+        if "amharic" in translation.lower():
+            am_names = self.settings.get_amharic_book_names()
+            if len(am_names) == len(books):
+                books = am_names
         self.current_tab.book_mapping = {
             index: book for index, book in enumerate(books)
         }
@@ -1197,6 +1326,7 @@ class BibleFrame(wx.Frame):
             self.text_display.SetFocus()
 
         self.update_tab_titles()
+        self._record_history(book_index, int(chapter), int(verse))
 
     def handle_book_selection(self, event):
         if not self.current_tab:
@@ -1626,8 +1756,11 @@ class BibleFrame(wx.Frame):
 
         tools_menu = wx.Menu()
         search_item = tools_menu.Append(wx.ID_ANY, _("Search in Bible") + "\tCtrl+F")
-        concordance_item = tools_menu.Append(wx.ID_ANY, _("Strong's & Young's Concordance") + "\tCtrl+Shift+S")
+        concordance_item = tools_menu.Append(wx.ID_ANY, _("Strong's & Analytical Concordance") + "\tCtrl+Shift+S")
         concordance_search_item = tools_menu.Append(wx.ID_ANY, _("Search Concordance") + "\tCtrl+Shift+Y")
+        bookmarks_item = tools_menu.Append(wx.ID_ANY, _("Bookmarks & Notes") + "\tCtrl+Shift+B")
+        toggle_bm_item = tools_menu.Append(wx.ID_ANY, _("Add / Remove bookmark") + "\tCtrl+B")
+        peek_lang_item = tools_menu.Append(wx.ID_ANY, _("Speak verse in other language") + "\tCtrl+D")
         go_to_reference_item = tools_menu.Append(wx.ID_ANY, _("Go to reference") + "\tCtrl+L")
         reading_plan_item = tools_menu.Append(wx.ID_ANY, _("Reading plans") + "\tCtrl+R")
         settings_item = tools_menu.Append(wx.ID_ANY, _("Settings"))
@@ -1635,6 +1768,7 @@ class BibleFrame(wx.Frame):
 
         about_menu = wx.Menu()
         help_item = about_menu.Append(wx.ID_ANY, _("Hotkeys") + "\tF1")
+        check_updates_item = about_menu.Append(wx.ID_ANY, _("Check for updates"))
         about_app_item = about_menu.Append(wx.ID_ANY, _("About Application"))
         menubar.Append(about_menu, _("Help"))
 
@@ -1654,13 +1788,27 @@ class BibleFrame(wx.Frame):
         self.Bind(wx.EVT_MENU, lambda e: self.display_find_dialog(), search_item)
         self.Bind(wx.EVT_MENU, lambda e: self.show_concordance_dialog(), concordance_item)
         self.Bind(wx.EVT_MENU, lambda e: self.show_concordance_search_dialog(), concordance_search_item)
+        self.Bind(wx.EVT_MENU, lambda e: self.show_bookmarks_dialog(), bookmarks_item)
+        self.Bind(wx.EVT_MENU, lambda e: self.toggle_bookmark_current_verse(), toggle_bm_item)
+        self.Bind(wx.EVT_MENU, lambda e: self.peek_other_language_verse(), peek_lang_item)
         self.Bind(wx.EVT_MENU, lambda e: self.display_reference_dialog(open_in_new_tab=False), go_to_reference_item)
         self.Bind(wx.EVT_MENU, lambda e: self.display_reading_plan_dialog(), reading_plan_item)
         self.Bind(wx.EVT_MENU, lambda e: self.on_settings(), settings_item)
         self.Bind(wx.EVT_MENU, lambda e: self.show_help_dialog(), help_item)
+        self.Bind(wx.EVT_MENU, lambda e: self.check_for_updates(), check_updates_item)
         self.Bind(wx.EVT_MENU, lambda e: self.show_about_application(), about_app_item)
 
         return menubar
+
+    def check_for_updates(self):
+        if not self.update_manager:
+            from .update_manager import UpdateManager
+            self.update_manager = UpdateManager(None)
+        threading.Thread(
+            target=self.update_manager.check_for_updates,
+            kwargs={"is_start": False},
+            daemon=True,
+        ).start()
 
     def CreateReadingPlanMenuBar(self):
         menubar = wx.MenuBar()
@@ -3948,9 +4096,11 @@ class HelpDialog(wx.Dialog):
         elif current_translation:
             abbreviations = self.settings.load_book_abbreviations_mapping(current_translation)
 
-        bible_data = self.settings.get_translation_data(
-            self.settings.translation_mapping.get(current_translation, current_translation)
-        )
+        bible_data = {}
+        if current_translation:
+            bible_data = self.settings.get_translation_data(
+                self.settings.translation_mapping.get(current_translation, current_translation)
+            )
         books = list(bible_data.keys()) if bible_data else []
 
         lines = [
@@ -3987,8 +4137,13 @@ class HelpDialog(wx.Dialog):
             _("Next translation") + " - T",
             "",
             _("Copy text with verses reference") + " - Ctrl+Shift+C",
+            _("Copy verse (Amharic & English)") + " - Ctrl+Shift+E",
+            _("Speak verse in other language") + " - Ctrl+D",
+            _("Add / Remove bookmark") + " - Ctrl+B",
+            _("Bookmarks & Notes") + " - Ctrl+Shift+B",
+            _("Back / Forward in history") + " - Alt+Left / Alt+Right",
             _("Show parallel references") + " - Ctrl+Shift+L",
-            _("Strong's & Young's Concordance") + " - Ctrl+Shift+S",
+            _("Strong's & Analytical Concordance") + " - Ctrl+Shift+S",
             _("Search Concordance") + " - Ctrl+Shift+Y",
             "",
             _("--- General hotkeys for window ---"),
@@ -4086,6 +4241,9 @@ class SearchOnPageDialog:
         self.last_search_text = ""
         self.last_case_sensitive = False
         self.last_whole_word = False
+        self._nav_history = []
+        self._nav_history_pos = -1
+        self._in_history_nav = False
         self.dialog = None
 
     def show(self):

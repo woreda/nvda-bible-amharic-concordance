@@ -119,9 +119,12 @@ class BibleSettingsPanel(SettingsPanel):
         updates_group = wx.StaticBox(self)
         updates_sizer = wx.StaticBoxSizer(updates_group, wx.VERTICAL)
         self.auto_check = wx.CheckBox(self, label=_("Automatically check for updates on startup"))
-        auto_check_val = self.settings.get_setting("auto_check_updates", False)
+        auto_check_val = self.settings.get_setting("auto_check_updates", True)
         self.auto_check.SetValue(bool(auto_check_val))
         updates_sizer.Add(self.auto_check, 0, wx.ALL, 5)
+        self.check_updates_btn = wx.Button(self, label=_("Check for updates now"))
+        self.check_updates_btn.Bind(wx.EVT_BUTTON, self.on_check_updates_now)
+        updates_sizer.Add(self.check_updates_btn, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 5)
         sizer.Add(updates_sizer, 0, wx.EXPAND | wx.ALL, 5)
 
         settingsSizer.Add(sizer, 1, wx.EXPAND)
@@ -162,6 +165,15 @@ class BibleSettingsPanel(SettingsPanel):
     def on_language_filter_changed(self, event):
         selected_language = self.language_filter.GetString(self.language_filter.GetSelection())
         self.refresh_lists(selected_language)
+
+    def on_check_updates_now(self, event):
+        plugin = getattr(BibleSettingsPanel, "plugin_instance", None)
+        um = plugin.update_manager if plugin else UpdateManager(None)
+        threading.Thread(
+            target=um.check_for_updates,
+            kwargs={"is_start": False},
+            daemon=True,
+        ).start()
 
     def update_buttons_state(self):
         selected_names = [name for name, sel in self.selected_translations.items() if sel]
@@ -703,9 +715,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self.cache_timer.Bind(wx.EVT_TIMER, self.on_clear_cache_timer)
 
         BibleSettingsPanel.setSettings(Settings())
+        BibleSettingsPanel.plugin_instance = self
         gui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(BibleSettingsPanel)
         
-        if Settings().get_setting("auto_check_updates", False) and not globalVars.appArgs.secure:
+        if Settings().get_setting("auto_check_updates", True) and not globalVars.appArgs.secure:
             threading.Thread(target=self.check_for_updates_wrapper, daemon=True).start()
 
     def terminate(self):
@@ -753,7 +766,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 self._bible_frame = None
 
         threading.Thread(target=play_sound, args=("startup.wav",)).start()
-        self._bible_frame = BibleFrame(None, title=_("Bible"), settings=Settings())
+        self._bible_frame = BibleFrame(None, title=_("Bible"), settings=Settings(), update_manager=self.update_manager)
         self._bible_frame.Bind(wx.EVT_CLOSE, self.on_bible_frame_close)
         self._bible_frame.Show()
         self._bible_frame.Raise()

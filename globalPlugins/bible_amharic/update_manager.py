@@ -25,6 +25,13 @@ def _parse_version(version_str):
     return tuple(int(p) for p in parts) if parts else (0,)
 
 
+LATEST_RELEASE_URL = "https://api.github.com/repos/woreda/nvda-bible-amharic-concordance/releases/latest"
+GITHUB_HEADERS = {
+    "Accept": "application/vnd.github+json",
+    "User-Agent": "nvda-bible-amharic-concordance",
+}
+
+
 class UpdateManager:
     def __init__(self, plugin_instance):
         self.plugin_instance = plugin_instance
@@ -37,16 +44,19 @@ class UpdateManager:
             current_version_tuple = _parse_version(current_version)
 
             response = requests.get(
-                "https://api.github.com/repos/Halimon-Alexandr/nvda-bible-plugin/releases/latest",
+                LATEST_RELEASE_URL,
+                headers=GITHUB_HEADERS,
                 timeout=10
             )
             response.raise_for_status()
             data = response.json()
+            if not isinstance(data, dict):
+                raise ValueError("Unexpected response from GitHub releases API.")
 
             tag_name = data.get('tag_name', '')
             last_version_str = tag_name.lstrip('vV')
             last_version_tuple = _parse_version(last_version_str)
-            release_notes = data.get('body', _("No release notes available."))
+            release_notes = data.get('body') or _("No release notes available.")
 
             download_url = None
             for asset in data.get('assets', []):
@@ -69,7 +79,7 @@ class UpdateManager:
             elif not is_start:
                 wx.CallAfter(gui.messageBox,
                             _("No updates available"),
-                            _("Bible Plugin Update"), wx.OK | wx.ICON_INFORMATION)
+                            _("Bible Amharic Update"), wx.OK | wx.ICON_INFORMATION)
         except (requests.exceptions.RequestException, ValueError, KeyError) as e:
             if not is_start:
                 wx.CallAfter(gui.messageBox,
@@ -100,16 +110,20 @@ class UpdateManager:
 
     def download_and_install(self, version, download_url):
         stop_beep = threading.Event()
-        beep_thread = threading.Thread(target=self.play_beep_loop, args=(stop_beep,))
+        beep_thread = threading.Thread(target=self.play_beep_loop, args=(stop_beep,), daemon=True)
         beep_thread.start()
+        temp_path = os.path.join(globalVars.appArgs.configPath, "bible_amharic_update.nvda-addon")
         try:
-            response = requests.get(download_url, timeout=30)
+            response = requests.get(
+                download_url,
+                headers={"User-Agent": GITHUB_HEADERS["User-Agent"]},
+                timeout=60
+            )
             response.raise_for_status()
-            addon_data = response.content
 
-            temp_path = os.path.join(globalVars.appArgs.configPath, "bible_update.nvda-addon")
+            os.makedirs(os.path.dirname(temp_path), exist_ok=True)
             with open(temp_path, "wb") as f:
-                f.write(addon_data)
+                f.write(response.content)
 
             cur_addon = addonHandler.getCodeAddon()
             bundle = addonHandler.AddonBundle(temp_path)
@@ -117,31 +131,34 @@ class UpdateManager:
                 cur_addon.requestRemove()
             addonHandler.installAddonBundle(bundle)
 
-            if os.path.exists(temp_path):
-                os.remove(temp_path)
-
-            stop_beep.set()
             wx.CallAfter(self.prompt_restart_dialog)
-        except requests.exceptions.RequestException as e:
-            stop_beep.set()
+        except Exception as e:
             wx.CallAfter(
                 gui.messageBox,
                 _("Failed to install update: ") + str(e),
                 _("Error"),
                 wx.OK | wx.ICON_ERROR
             )
+        finally:
+            stop_beep.set()
+            if os.path.exists(temp_path):
+                try:
+                    os.remove(temp_path)
+                except OSError:
+                    pass
 
     def show_update_dialog(self, version, download_url, release_notes=None):
-        dlg = UpdateDialog(gui.mainFrame, version, download_url, self.plugin_instance, release_notes)
+        dlg = UpdateDialog(gui.mainFrame, version, download_url, self, release_notes)
         dlg.ShowModal()
 
 class UpdateDialog(wx.Dialog):
-    def __init__(self, parent, version, download_url, plugin_instance, release_notes=None):
+    def __init__(self, parent, version, download_url, update_manager, release_notes=None):
         title = _("Bible update")
         super().__init__(parent, title=title, size=(500, 400))
         self.version = version
         self.download_url = download_url
-        self.plugin_instance = plugin_instance
+        self.update_manager = update_manager
+        self.plugin_instance = getattr(update_manager, "plugin_instance", None)
 
         if release_notes:
             self.release_notes = f"{_('Version:')} {version}\n\n{_('What is new:')}\n{release_notes}"
@@ -173,20 +190,22 @@ class UpdateDialog(wx.Dialog):
 
         self.SetSizer(main_sizer)
         self.Centre()
-        self.Show()
         self.Raise()
-        self.SetFocus()
+        self.btn_yes.SetFocus()
         self.btn_yes.Bind(wx.EVT_BUTTON, self.on_yes)
         self.btn_no.Bind(wx.EVT_BUTTON, self.on_no)
+        self.Bind(wx.EVT_CLOSE, self.on_no)
 
     def on_yes(self, event):
         self.Destroy()
         threading.Thread(
-            target=self.plugin_instance.update_manager.download_and_install,
-            args=(self.version, self.download_url)
+            target=self.update_manager.download_and_install,
+            args=(self.version, self.download_url),
+            daemon=True
         ).start()
         wx.CallLater(100, ui.message, _("Please wait, application update in progress."))
 
     def on_no(self, event):
         self.Destroy()
-        self.plugin_instance.openBibleWindow()
+        if self.plugin_instance and getattr(self.plugin_instance, "_bible_frame", None) is None:
+            self.plugin_instance.openBibleWindow()

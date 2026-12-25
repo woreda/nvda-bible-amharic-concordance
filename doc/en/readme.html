@@ -4,35 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" type="text/css" href="../style.css" media="screen">
-<title>Bible (Amharic &amp; English) 2026.12.25</title>
+<title>bible-amharic 2026.12.26</title>
 </head>
 <body>
-<h1>Bible (Amharic &amp; English) — Version 2026.12.25</h1>
-<p>An NVDA add-on for convenient, screen-reader-accessible study of the Holy Scriptures in <strong>Amharic</strong> and <strong>English</strong>, with built-in offline <strong>Strong&#x27;s Exhaustive Concordance</strong> (Hebrew &amp; Greek), <strong>Young&#x27;s Literal Translation (YLT, 1898)</strong>, and analytical root-occurrence cross-references.</p>
+<h1>bible-amharic (Amharic &amp; English) — Version 2026.12.26</h1>
+<p>An NVDA add-on (<code>bible-amharic</code>) for accessible study of the Holy Scriptures in <strong>Amharic</strong> and <strong>English (KJV)</strong>, with built-in offline <strong>Strong&#x27;s Exhaustive Concordance</strong> (Hebrew &amp; Greek), a clean <strong>Analytical Concordance Index</strong> (Young&#x27;s method: English words subdivided by distinct Hebrew/Greek roots), <strong>Bookmarks &amp; Notes</strong>, <strong>Dual-Language Verse Peek</strong>, and <strong>Amharic Book Names &amp; Abbreviations</strong>.</p>
+<p><strong>Minimum NVDA:</strong> <code>2024.1.0</code> | <strong>Last Tested:</strong> <code>2026.1</code></p>
 <h2>Credits &amp; Attribution</h2>
 <ul>
-<li><strong>Amharic Integration, Language Cleanup, Bug Fixes &amp; Concordance Features:</strong> Abate Tsegaye</li>
+<li><strong>Amharic Integration, Verse Audit &amp; Cleanup, Language Cleanup, Bug Fixes, Bookmarks &amp; Concordance Features:</strong> Abate Tsegaye</li>
 <li><strong>Original NVDA Bible Add-on Developer:</strong> Alexandr Halimon</li>
 </ul>
 <p>  - Email: <a href="mailto:halimon.alexandr@gmail.com">halimon.alexandr@gmail.com</a></p>
 <p>  - Original Repository: <a href="https://github.com/Halimon-Alexandr/nvda-bible-plugin">GitHub — Halimon-Alexandr/nvda-bible-plugin</a></p>
-<h3>Concordance Data Sources &amp; Licenses</h3>
-<p>All concordance data is bundled locally in <code>globalPlugins/bible/bibleData/concordance.db</code> for 100% offline use:</p>
 <ul>
-<li><strong>Strong&#x27;s Hebrew &amp; Greek Dictionaries (8,674 Hebrew/Aramaic + 5,523 Greek entries):</strong> <a href="https://github.com/openscriptures/strongs">Open Scriptures Strong&#x27;s</a>, derived from James Strong&#x27;s 1890/1894 public-domain dictionaries (digital compilation licensed under CC-BY-SA).</li>
-<li><strong>Strong&#x27;s-tagged King James Version (31,102 verses):</strong> <a href="https://github.com/mattatanner/kjv_strongs">mattatanner/kjv_strongs</a> (public-domain 1769 KJV text with Strong&#x27;s tags).</li>
-<li><strong>Young&#x27;s Literal Translation (YLT, 1898 — all 66 books):</strong> Robert Young&#x27;s public-domain literal translation via <a href="https://github.com/thiagobodruk/bible">thiagobodruk/bible</a>.</li>
-<li><strong>English–Amharic Dictionary Glosses:</strong> <a href="https://github.com/admas-net/dictionaries">admas-net/dictionaries</a> (CC0 1.0 Universal) and NMSU-Say Amharic–English lexical data from <a href="https://github.com/geezorg/data">geezorg/data</a> (CC-BY-SA 4.0).</li>
-<li><strong>Note on Young&#x27;s Analytical Concordance:</strong> Robert Young&#x27;s 1879 printed <em>Analytical Concordance to the Bible</em> is archived primarily as OCR scans on <a href="https://archive.org/details/analyticalconcor00inyoun">archive.org</a> rather than a clean structured open-source database. This add-on therefore pairs <strong>Young&#x27;s Literal Translation (YLT)</strong> with an instant offline <strong>Analytical Root-Occurrence Index</strong> built directly from the Strong&#x27;s-tagged Bible text so you can inspect every verse where a Hebrew or Greek root appears.</li>
+<li><strong>This Edition&#x27;s Repository:</strong> <a href="https://github.com/woreda/nvda-bible-amharic-concordance">GitHub — woreda/nvda-bible-amharic-concordance</a></li>
 </ul>
-<hr />
-<h2>Key Features</h2>
+<h3>Concordance Data Sources &amp; Licenses</h3>
+<p>All concordance data is bundled locally in <code>globalPlugins/bible_amharic/bibleData/concordance.db</code> for 100% offline use:</p>
 <ul>
-<li>Pre-integrated <strong>Amharic</strong> and <strong>English (KJV)</strong> Bibles (all 66 books).</li>
-<li><strong>Offline Strong&#x27;s &amp; Young&#x27;s Concordance (<code>Ctrl+Shift+S</code>):</strong> View the current verse in Amharic, English (KJV), Young&#x27;s Literal Translation (YLT), and KJV tagged with Strong&#x27;s numbers, followed by word-by-word Hebrew (Old Testament) or Greek (New Testament) definitions, transliterations, pronunciations, derivations, KJV usages, and open-source dictionary Amharic glosses.</li>
-<li><strong>Concordance Search (<code>Ctrl+Shift+Y</code>):</strong> Search offline by Strong&#x27;s number (<code>H7225</code>, <code>G26</code>), Hebrew/Greek lemma, English keyword, Amharic keyword, or Young&#x27;s Literal Translation text.</li>
-<li><strong>Analytical Root Occurrences:</strong> Select any Hebrew or Greek word inside the Concordance dialog to list up to 500 verses where that root occurs, and jump straight to any verse (<code>Enter</code> or <code>Ctrl+Enter</code> for a new tab).</li>
-<li>Multiple tabs, parallel references, Bible search (including optional Gemini AI search), reading plans, verse numbering toggle, and adjustable font size.</li>
+<li><strong>Strong&#x27;s Hebrew &amp; Greek Dictionaries (8,674 Hebrew/Aramaic + 5,523 Greek entries):</strong> <a href="https://github.com/openscriptures/strongs">Open Scriptures Strong&#x27;s</a> (James Strong 1890/1894, Public Domain; CC-BY-SA).</li>
+<li><strong>Strong&#x27;s-tagged King James Version (31,102 verses):</strong> <a href="https://github.com/mattatanner/kjv_strongs">mattatanner/kjv_strongs</a> (Public Domain 1769 KJV text).</li>
+<li><strong>Analytical Concordance Index (38,938 English word → distinct Hebrew/Greek root mappings):</strong> Clean, verified analytical index following Robert Young&#x27;s method, compiled from KJV+Strong&#x27;s and Open Scriptures lexicons (replaces YLT; raw 1879 Archive.org OCR scans have heavily garbled Hebrew/Greek text unsuitable for screen readers).</li>
+<li><strong>English–Amharic Dictionary Glosses:</strong> <a href="https://github.com/admas-net/dictionaries">admas-net/dictionaries</a> (CC0 1.0) and NMSU-Say from <a href="https://github.com/geezorg/data">geezorg/data</a> (CC-BY-SA 4.0).</li>
+<li><strong>Amharic Bible Verse Repairs:</strong> <a href="https://github.com/biniama/ethiopic-bible-data">biniama/ethiopic-bible-data</a> and <a href="https://www.wordproject.org/bibles/am/">WordProject Amharic Bible</a>.</li>
 </ul>
 <hr />
 <h2>Main Window Hotkeys</h2>
@@ -42,53 +37,53 @@
 <li><strong>Switch between dropdown lists and text:</strong> <code>Tab</code> / <code>Shift+Tab</code></li>
 <li><strong>Next / previous book:</strong> <code>B</code> / <code>Shift+B</code></li>
 <li><strong>Next / previous chapter:</strong> <code>C</code> / <code>Shift+C</code></li>
-<li><strong>Next / previous translation:</strong> <code>T</code> / <code>Shift+T</code></li>
-<li><strong>Move 5 verses back / forward:</strong> <code>PageUp</code> / <code>PageDown</code></li>
-<li><strong>Move 10 verses back / forward:</strong> <code>Ctrl+PageUp</code> / <code>Ctrl+PageDown</code></li>
+<li><strong>Next / previous translation (<code>Amharic Bible</code> / <code>KJV</code>):</strong> <code>T</code> / <code>Shift+T</code></li>
+<li><strong>Back / forward in reading history:</strong> <code>Alt+Left</code> / <code>Alt+Right</code></li>
+<li><strong>Move 5 / 10 verses:</strong> <code>PageUp</code>/<code>PageDown</code> / <code>Ctrl+PageUp</code>/<code>Ctrl+PageDown</code></li>
 <li><strong>Quick jump to a verse:</strong> digits <code>0–9</code></li>
+<li><strong>Go to reference (Amharic or English abbreviations, e.g. <code>ዘፍ 1:1</code>, <code>ዮሐ 3:16</code>, <code>jn 3:16</code>):</strong> <code>Ctrl+L</code></li>
 </ul>
 <p><strong>Concordance &amp; Study:</strong></p>
 <ul>
-<li><strong>Open Strong&#x27;s &amp; Young&#x27;s Concordance for current verse:</strong> <code>Ctrl+Shift+S</code></li>
-<li><strong>Search Strong&#x27;s &amp; Young&#x27;s Concordance:</strong> <code>Ctrl+Shift+Y</code></li>
-<li><strong>Show parallel references for current verse:</strong> <code>Ctrl+Shift+L</code></li>
-<li><strong>Copy current verse or selection with reference:</strong> <code>Ctrl+Shift+C</code></li>
+<li><strong>Open Strong&#x27;s &amp; Analytical Concordance for current verse:</strong> <code>Ctrl+Shift+S</code></li>
+<li><strong>Search Analytical &amp; Strong&#x27;s Concordance:</strong> <code>Ctrl+Shift+Y</code></li>
+<li><strong>Speak current verse in the other language (without switching):</strong> <code>Ctrl+D</code></li>
+<li><strong>Copy current verse in both Amharic &amp; English (KJV):</strong> <code>Ctrl+Shift+E</code></li>
+<li><strong>Add / remove bookmark:</strong> <code>Ctrl+B</code></li>
+<li><strong>Open Bookmarks &amp; Notes manager (with <code>.txt</code> export):</strong> <code>Ctrl+Shift+B</code></li>
+<li><strong>Show parallel references:</strong> <code>Ctrl+Shift+L</code></li>
+<li><strong>Copy verse or selection with reference:</strong> <code>Ctrl+Shift+C</code></li>
 </ul>
 <p><strong>Tab Management:</strong></p>
 <ul>
-<li><strong>New tab:</strong> <code>Ctrl+T</code></li>
-<li><strong>Close tab:</strong> <code>Ctrl+W</code> (or <code>Ctrl+F4</code>)</li>
+<li><strong>New tab / Close tab:</strong> <code>Ctrl+T</code> / <code>Ctrl+W</code> (or <code>Ctrl+F4</code>)</li>
 <li><strong>Next / previous tab:</strong> <code>Ctrl+Tab</code> / <code>Ctrl+Shift+Tab</code></li>
 <li><strong>Go to tab 1–9:</strong> <code>Ctrl+1</code> .. <code>Ctrl+9</code></li>
 </ul>
-<p><strong>View &amp; Tools:</strong></p>
+<p><strong>View, Tools &amp; Updates:</strong></p>
 <ul>
 <li><strong>Show / hide verse numbers:</strong> <code>Ctrl+H</code></li>
 <li><strong>Increase / decrease font size:</strong> <code>Ctrl++</code> / <code>Ctrl+-</code></li>
-<li><strong>Search in Bible:</strong> <code>Ctrl+F</code></li>
-<li><strong>Search on page:</strong> <code>Ctrl+Shift+F</code> (<code>F3</code> / <code>Shift+F3</code> for next/previous)</li>
+<li><strong>Search in Bible / on page:</strong> <code>Ctrl+F</code> / <code>Ctrl+Shift+F</code> (<code>F3</code> / <code>Shift+F3</code>)</li>
 <li><strong>Reading plans:</strong> <code>Ctrl+R</code></li>
-<li><strong>Go to reference:</strong> <code>Ctrl+L</code></li>
-<li><strong>Context menu:</strong> <code>Shift+F10</code> or Applications key</li>
-<li><strong>Help (hotkeys):</strong> <code>F1</code></li>
-<li><strong>Close window:</strong> <code>Esc</code> or <code>Alt+F4</code></li>
+<li><strong>Check for updates:</strong> <strong>Help → Check for updates</strong> or <strong>Settings → Bible → Check for updates now</strong></li>
+<li><strong>Help / Close:</strong> <code>F1</code> / <code>Esc</code> or <code>Alt+F4</code></li>
 </ul>
 <hr />
 <h2>Concordance Dialog Controls</h2>
 <ul>
-<li><strong>Display language selector:</strong> Choose between <em>Both (English &amp; Amharic)</em>, <em>English only</em>, or <em>Amharic only</em>.</li>
-<li><strong>Strong&#x27;s word selector + &quot;Show all verses&quot;:</strong> View all occurrences of the selected Hebrew/Greek root and press <code>Enter</code> to open a verse in the current tab (<code>Ctrl+Enter</code> for a new tab).</li>
+<li><strong>Display language selector:</strong> <em>Both (English &amp; Amharic)</em>, <em>English only</em>, or <em>Amharic only</em>.</li>
+<li><strong>Previous / Next Verse:</strong> <code>Alt+Left</code> / <code>Alt+Right</code> (steps across chapters too).</li>
+<li><strong>Strong&#x27;s word selector + &quot;Show all verses&quot;:</strong> List up to 500 verses where the root occurs (<code>Enter</code> to open, <code>Ctrl+Enter</code> for new tab).</li>
+<li><strong>Copy Verse (AM+EN):</strong> Copies Amharic + English (KJV) for the current verse.</li>
 <li><strong>Copy All:</strong> <code>Ctrl+Shift+C</code></li>
 <li><strong>Search Concordance:</strong> <code>Ctrl+Shift+Y</code></li>
-<li><strong>Sources:</strong> Shows data source attributions and licenses.</li>
-<li><strong>Close:</strong> <code>Esc</code></li>
+<li><strong>Sources / Close:</strong> <code>Sources</code> button / <code>Esc</code></li>
 </ul>
 <hr />
-<h2>Supported Languages</h2>
-<p>This cleaned edition supports <strong>Amharic</strong> (<code>am</code>) and <strong>English</strong> (<code>en</code>) only. All other language UI files and documentation have been removed.</p>
-<p><em>Note on automatic updates:</em> Automatic update checking against the original upstream repository is disabled by default so that upstream releases do not overwrite this custom Amharic &amp; Concordance edition.</p>
-<hr />
+<h2>Supported Languages &amp; Updates</h2>
+<p>This edition (<code>bible-amharic</code>) supports <strong>Amharic</strong> (<code>am</code>) and <strong>English</strong> (<code>en</code>) only. Automatic update checking is <strong>enabled by default</strong> and checks the latest GitHub Release at <code>woreda/nvda-bible-amharic-concordance</code>.</p>
 <h2>License</h2>
-<p>This NVDA add-on is distributed under the <strong><a href="https://www.gnu.org/licenses/gpl-2.0.html">GPL 2</a></strong> license. Bundled concordance data retains its respective open-source/public-domain licenses listed above.</p>
+<p>Distributed under the <strong><a href="https://www.gnu.org/licenses/gpl-2.0.html">GPL 2</a></strong> license. Bundled concordance data retains its respective open-source/public-domain licenses listed above.</p>
 </body>
 </html>

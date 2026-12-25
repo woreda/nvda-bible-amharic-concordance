@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: bible 2026.12.25\n"
-"POT-Creation-Date: 2026-12-25 00:00+0300\n"
-"PO-Revision-Date: 2026-12-25 00:00+0300\n"
+"Project-Id-Version: bible-amharic 2026.12.26\n"
+"POT-Creation-Date: 2026-12-26 00:00+0300\n"
+"PO-Revision-Date: 2026-12-26 00:00+0300\n"
 "Last-Translator: Abate Tsegaye\n"
 "Language-Team: Amharic\n"
 "Language: am\n"
@@ -34,6 +34,12 @@ msgstr "ስለ መተግበሪያው"
 msgid "Action"
 msgstr "ተግባር"
 
+msgid "Add / Remove bookmark"
+msgstr "ዕልባት ጨምር / አስወግድ"
+
+msgid "Add bookmark"
+msgstr "ዕልባት ጨምር"
+
 msgid "All"
 msgstr "ሁሉም"
 
@@ -46,17 +52,38 @@ msgstr "የአማርኛ መዝገበ-ቃላት ትርጉም"
 msgid "Amharic only"
 msgstr "አማርኛ ብቻ"
 
+msgid "Analytical Concordance (English Word -> Hebrew/Greek Roots)"
+msgstr "አናሊቲካል ኮንኮርዳንስ (እንግሊዝኛ ቃል -> ዕብራይስጥ/ግሪክ ስርወ-ቃላት)"
+
 msgid "Analytical Concordance Occurrences"
 msgstr "የአናሊቲካል ኮንኮርዳንስ መከሰቻዎች"
 
 msgid "Automatically check for updates on startup"
 msgstr "ሲጀመር ዝማኔዎችን በራስ-ሰር ፈትሽ"
 
+msgid "Back / Forward in history"
+msgstr "ወደ ኋላ / ወደ ፊት (ታሪክ)"
+
 msgid "Bible"
 msgstr "መጽሐፍ ቅዱስ"
 
+msgid "Bible Amharic Update"
+msgstr "የbible-amharic ዝማኔ"
+
 msgid "Book"
 msgstr "መጽሐፍ"
+
+msgid "Bookmark"
+msgstr "ዕልባት"
+
+msgid "Bookmark added."
+msgstr "ዕልባት ተጨምሯል።"
+
+msgid "Bookmark removed."
+msgstr "ዕልባት ተወግዷል።"
+
+msgid "Bookmarks & Notes"
+msgstr "ዕልባቶችና ማስታወሻዎች"
 
 msgid "Both (English & Amharic)"
 msgstr "ሁለቱም (እንግሊዝኛ እና አማርኛ)"
@@ -69,6 +96,12 @@ msgstr "አቢይ/ንዑስ ፊደል ለይ"
 
 msgid "Chapter"
 msgstr "ምዕራፍ"
+
+msgid "Check for updates"
+msgstr "ዝማኔዎችን ፈትሽ"
+
+msgid "Check for updates now"
+msgstr "አሁን ዝማኔዎችን ፈትሽ"
 
 msgid "Close"
 msgstr "ዝጋ"
@@ -97,14 +130,23 @@ msgstr "ተቀድቷል።"
 msgid "Copy All (Ctrl+Shift+C)"
 msgstr "ሁሉንም ቅዳ (Ctrl+Shift+C)"
 
+msgid "Copy Verse (AM+EN)"
+msgstr "ቁጥሩን ቅዳ (AM+EN)"
+
 msgid "Copy text with verses reference"
 msgstr "ጽሑፉን ከቁጥር ማጣቀሻ ጋር ቅዳ"
+
+msgid "Copy verse (Amharic & English)"
+msgstr "ቁጥሩን ቅዳ (አማርኛ እና እንግሊዝኛ)"
 
 msgid "Decrease font size"
 msgstr "የፊደል መጠን ቀንስ"
 
 msgid "Default"
 msgstr "ነባሪ"
+
+msgid "Delete"
+msgstr "አጥፋ"
 
 msgid "Deleting"
 msgstr "በማጥፋት ላይ"
@@ -129,6 +171,15 @@ msgstr "ማጣቀሻ ያስገቡ፦"
 
 msgid "Error"
 msgstr "ስህተት"
+
+msgid "Export bookmarks and notes"
+msgstr "ዕልባቶችና ማስታወሻዎችን ላክ"
+
+msgid "Export to text file"
+msgstr "ወደ ጽሑፍ ፋይል ላክ"
+
+msgid "Exported."
+msgstr "ተልኳል።"
 
 msgid "Filter by Language:"
 msgstr "በቋንቋ አጣራ፦"
@@ -187,6 +238,9 @@ msgstr "አዲስ ኪዳን"
 msgid "New tab"
 msgstr "አዲስ ትር"
 
+msgid "Next Verse (Alt+Right)"
+msgstr "ቀጣይ ቁጥር (Alt+Right)"
+
 msgid "Next book"
 msgstr "ቀጣይ መጽሐፍ"
 
@@ -204,6 +258,12 @@ msgstr "ለዚህ ቁጥር የተመዘገቡ የስትሮንግ ቁጥሮች �
 
 msgid "No concordance data found for this verse."
 msgstr "ለዚህ ቁጥር የኮንኮርዳንስ መረጃ አልተገኘም።"
+
+msgid "No more history."
+msgstr "ተጨማሪ ታሪክ የለም።"
+
+msgid "No more verses in this direction."
+msgstr "በዚህ አቅጣጫ ተጨማሪ ቁጥር የለም።"
 
 msgid "No parallel references"
 msgstr "ተጓዳኝ ማጣቀሻዎች የሉም"
@@ -228,6 +288,15 @@ msgstr "አልወረደም"
 
 msgid "Not selected"
 msgstr "አልተመረጠም"
+
+msgid "Note"
+msgstr "ማስታወሻ"
+
+msgid "Note for selected verse:"
+msgstr "ለተመረጠው ቁጥር ማስታወሻ፦"
+
+msgid "Note saved."
+msgstr "ማስታወሻው ተቀምጧል።"
 
 msgid "OK"
 msgstr "እሺ"
@@ -262,6 +331,9 @@ msgstr "እባክዎ መጀመሪያ ቁጥር ይምረጡ።"
 msgid "Please wait!"
 msgstr "እባክዎ ይጠብቁ!"
 
+msgid "Previous Verse (Alt+Left)"
+msgstr "ቀዳሚ ቁጥር (Alt+Left)"
+
 msgid "Previous book"
 msgstr "ያለፈ መጽሐፍ"
 
@@ -286,6 +358,18 @@ msgstr "የንባብ እቅዶች"
 msgid "Regular expressions"
 msgstr "መደበኛ መግለጫዎች (Regex)"
 
+msgid "Remove bookmark"
+msgstr "ዕልባት አስወግድ"
+
+msgid "Removed."
+msgstr "ተወግዷል።"
+
+msgid "Save note"
+msgstr "ማስታወሻ አስቀምጥ"
+
+msgid "Saved bookmarks & notes (Enter: open, Ctrl+Enter: new tab, Delete: remove):"
+msgstr "የተቀመጡ ዕልባቶችና ማስታወሻዎች (Enter፦ ክፈት፣ Ctrl+Enter፦ አዲስ ትር፣ Delete፦ አጥፋ)፦"
+
 msgid "Scope:"
 msgstr "ወሰን፦"
 
@@ -297,6 +381,9 @@ msgstr "ኮንኮርዳንስ ፈልግ"
 
 msgid "Search Concordance (Ctrl+Shift+Y)"
 msgstr "ኮንኮርዳንስ ፈልግ (Ctrl+Shift+Y)"
+
+msgid "Search Strong's & Analytical Concordance"
+msgstr "የስትሮንግ እና አናሊቲካል ኮንኮርዳንስ ፈልግ"
 
 msgid "Search Strong's & Young's Concordance"
 msgstr "የስትሮንግ እና ያንግ ኮንኮርዳንስ ፈልግ"
@@ -319,6 +406,9 @@ msgstr "ተመርጧል"
 msgid "Settings"
 msgstr "ቅንብሮች"
 
+msgid "Show Occurrences"
+msgstr "መከሰቻዎችን አሳይ"
+
 msgid "Show Occurrences / Open Verse"
 msgstr "መከሰቻዎችን አሳይ / ቁጥር ክፈት"
 
@@ -331,6 +421,12 @@ msgstr "ተጓዳኝ ማጣቀሻዎችን አሳይ"
 msgid "Sources"
 msgstr "ምንጮች"
 
+msgid "Speak verse in other language"
+msgstr "ቁጥሩን በሌላኛው ቋንቋ አንብብ"
+
+msgid "Strong's & Analytical Concordance"
+msgstr "የስትሮንግ እና አናሊቲካል ኮንኮርዳንስ"
+
 msgid "Strong's & Young's Concordance"
 msgstr "የስትሮንግ እና ያንግ ኮንኮርዳንስ"
 
@@ -339,6 +435,9 @@ msgstr "የስትሮንግ ግሪክ ብቻ (G)"
 
 msgid "Strong's Hebrew & Greek"
 msgstr "የስትሮንግ ዕብራይስጥ እና ግሪክ"
+
+msgid "Strong's Hebrew & Greek Lexicon"
+msgstr "የስትሮንግ ዕብራይስጥ እና ግሪክ መዝገበ ቃላት"
 
 msgid "Strong's Hebrew only (H)"
 msgstr "የስትሮንግ ዕብራይስጥ ብቻ (H)"
@@ -367,6 +466,9 @@ msgstr "ትርጉም"
 msgid "Translations Management"
 msgstr "የትርጉሞች አስተዳደር"
 
+msgid "Verse not found in the other language."
+msgstr "ቁጥሩ በሌላኛው ቋንቋ አልተገኘም።"
+
 msgid "Verse numbers {state}"
 msgstr "የቁጥር ቁጥሮች {state}"
 
@@ -390,6 +492,9 @@ msgstr "ታይተዋል"
 
 msgid "{count} entries found."
 msgstr "{count} ቃላት ተገኝተዋል።"
+
+msgid "{count} roots found."
+msgstr "{count} ስርወ-ቃላት ተገኝተዋል።"
 
 msgid "{count} verses found."
 msgstr "{count} ቁጥሮች ተገኝተዋል።"

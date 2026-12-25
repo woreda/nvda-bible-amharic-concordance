@@ -8,7 +8,8 @@ import requests
 import wx
 
 user_config_dir = globalVars.appArgs.configPath
-settings_file = os.path.join(user_config_dir, 'bible.json')
+LEGACY_SETTINGS_FILE = os.path.join(user_config_dir, 'bible.json')
+settings_file = os.path.join(user_config_dir, 'bible-amharic.json')
 # This finds the directory where settings.py is located
 plugin_dir = os.path.dirname(__file__)
 
@@ -59,7 +60,7 @@ class Settings:
             "verse_number": 1,
             "translation": "",
             "font_size": 12,
-            "auto_check_updates": False,
+            "auto_check_updates": True,
             "whole_word": False,
             "case_sensitive": False,
             "category_selection": "All books",
@@ -70,19 +71,26 @@ class Settings:
             "reference_history": [],
             "current_reading_plan": None,
             "show_verse_numbers": True,
+            "bookmarks": [],
+            "verse_notes": {},
         }
 
     def load_settings(self):
         defaults = self._default_settings()
-        if os.path.exists(self.settings_file):
+        target = self.settings_file
+        if not os.path.exists(target) and os.path.exists(LEGACY_SETTINGS_FILE):
+            target = LEGACY_SETTINGS_FILE
+        if os.path.exists(target):
             try:
-                with open(self.settings_file, 'r', encoding='utf-8') as f:
+                with open(target, 'r', encoding='utf-8') as f:
                     loaded = json.load(f)
                 if isinstance(loaded, dict):
                     defaults.update(loaded)
             except (OSError, ValueError):
                 pass
             self.settings = defaults
+            if target != self.settings_file:
+                self.save_settings()
         else:
             self.settings = defaults
             self.save_settings()
@@ -93,9 +101,59 @@ class Settings:
             if parent_dir:
                 os.makedirs(parent_dir, exist_ok=True)
             with open(self.settings_file, 'w', encoding='utf-8') as f:
-                json.dump(self.settings, f, indent=4)
+                json.dump(self.settings, f, indent=4, ensure_ascii=False)
         except OSError:
             pass
+
+    def get_bookmarks(self):
+        bms = self.settings.get("bookmarks")
+        return list(bms) if isinstance(bms, list) else []
+
+    def is_bookmarked(self, ref):
+        return ref in self.get_bookmarks()
+
+    def add_bookmark(self, ref):
+        bms = self.get_bookmarks()
+        if ref not in bms:
+            bms.append(ref)
+            self.settings["bookmarks"] = bms
+            self.save_settings()
+
+    def remove_bookmark(self, ref):
+        bms = self.get_bookmarks()
+        if ref in bms:
+            bms.remove(ref)
+            self.settings["bookmarks"] = bms
+            self.save_settings()
+
+    def get_all_notes(self):
+        notes = self.settings.get("verse_notes")
+        return dict(notes) if isinstance(notes, dict) else {}
+
+    def get_verse_note(self, ref):
+        return self.get_all_notes().get(ref, "")
+
+    def set_verse_note(self, ref, text):
+        notes = self.get_all_notes()
+        cleaned = (text or "").strip()
+        if cleaned:
+            notes[ref] = cleaned
+        elif ref in notes:
+            del notes[ref]
+        self.settings["verse_notes"] = notes
+        self.save_settings()
+
+    def get_amharic_book_names(self):
+        path = os.path.join(TRANSLATIONS_PATH, "Amharic_Bible", "amharic_book_names.json")
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    names = json.load(f)
+                if isinstance(names, list) and len(names) == 66:
+                    return names
+            except (OSError, ValueError):
+                pass
+        return []
 
     def get_setting(self, key, default=None):
         val = self.settings.get(key, default)
@@ -153,10 +211,10 @@ class Settings:
             if os.path.isdir(os.path.join(TRANSLATIONS_PATH, name))
         ]
 
-        translation_mapping = {
-            re.sub(r"^[A-Za-z]+(\s*-\s*)", "", t).strip(): t
-            for t in all_translations
-        }
+        translation_mapping = {}
+        for t in all_translations:
+            display = re.sub(r"^[A-Za-z]+(\s*-\s*)", "", t).strip().replace("_", " ")
+            translation_mapping[display] = t
         return translation_mapping
 
     def load_book_abbreviations_mapping(self, translation):
@@ -487,7 +545,7 @@ class Settings:
         try:
             book_files = sorted(
                 file for file in os.listdir(translation_path)
-                if file.endswith('.json') and file not in ['parallel.json', 'book_abbreviations.json']
+                if file.endswith('.json') and file not in ['parallel.json', 'book_abbreviations.json', 'amharic_book_names.json']
             )
 
             for book_file in book_files:

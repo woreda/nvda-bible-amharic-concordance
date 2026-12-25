@@ -14,7 +14,7 @@ CONCORDANCE_DB_PATH = os.path.join(PLUGIN_DIR, "bibleData", "concordance.db")
 
 
 class ConcordanceDB:
-    """Thread-safe offline SQLite reader for Strong's & Young's concordance data."""
+    """Thread-safe offline SQLite reader for Strong's & Analytical (Young's-style) Concordance data."""
 
     _instance = None
     _lock = threading.Lock()
@@ -40,12 +40,12 @@ class ConcordanceDB:
         return conn
 
     def get_verse(self, book_idx, chapter, verse):
-        """Return dict with kjv_strongs, ylt_text, and list of Strong's entries for a verse."""
+        """Return dict with kjv_strongs and list of Strong's entries for a verse."""
         if not self.is_available():
             return None
         conn = self._get_conn()
         row = conn.execute(
-            "SELECT kjv_strongs, ylt_text, strongs_nums FROM verses "
+            "SELECT kjv_strongs, strongs_nums FROM verses "
             "WHERE book = ? AND chapter = ? AND verse = ?",
             (int(book_idx), int(chapter), int(verse)),
         ).fetchone()
@@ -70,7 +70,6 @@ class ConcordanceDB:
             "chapter": int(chapter),
             "verse": int(verse),
             "kjv_strongs": row["kjv_strongs"],
-            "ylt_text": row["ylt_text"] or "",
             "strongs_nums": nums,
             "entries": entries,
         }
@@ -172,16 +171,46 @@ class ConcordanceDB:
         ).fetchall()
         return [dict(r) for r in rows]
 
-    def search_ylt(self, query, limit=100):
-        """Search Young's Literal Translation (1898) verse text."""
-        if not self.is_available() or not query:
+    def search_analytical(self, en_word, lang_filter="ALL", limit=150):
+        """Young's-style Analytical Concordance lookup:
+        Given an English KJV word, return every distinct Hebrew/Greek Strong's root
+        translated as that word, ordered by pair occurrence count.
+        """
+        if not self.is_available() or not en_word:
             return []
-        like = f"%{query.strip()}%"
-        rows = self._get_conn().execute(
-            "SELECT book, chapter, verse, ylt_text FROM verses "
-            "WHERE ylt_text LIKE ? ORDER BY book, chapter, verse LIMIT ?",
-            (like, int(limit)),
-        ).fetchall()
+        w = en_word.strip().lower()
+        if not w:
+            return []
+        conn = self._get_conn()
+        params = [w]
+        lang_clause = ""
+        if lang_filter in ("H", "G"):
+            lang_clause = "AND s.lang = ? "
+            params.append(lang_filter)
+
+        sql = (
+            "SELECT a.en_word, a.count AS pair_count, "
+            "s.id, s.lang, s.lemma, s.translit, s.pron, s.derivation, "
+            "s.strongs_def, s.kjv_def, s.amharic_gloss, s.occurrences "
+            "FROM analytical_map a JOIN strongs s ON s.id = a.strongs_id "
+            f"WHERE a.en_word = ? {lang_clause}"
+            "ORDER BY a.count DESC LIMIT ?"
+        )
+        rows = conn.execute(sql, params + [int(limit)]).fetchall()
+        if not rows:
+            # Prefix fallback (e.g. 'lov' -> 'love', 'loved', 'loveth')
+            params = [f"{w}%"]
+            if lang_filter in ("H", "G"):
+                params.append(lang_filter)
+            sql_like = (
+                "SELECT a.en_word, a.count AS pair_count, "
+                "s.id, s.lang, s.lemma, s.translit, s.pron, s.derivation, "
+                "s.strongs_def, s.kjv_def, s.amharic_gloss, s.occurrences "
+                "FROM analytical_map a JOIN strongs s ON s.id = a.strongs_id "
+                f"WHERE a.en_word LIKE ? {lang_clause}"
+                "ORDER BY a.count DESC LIMIT ?"
+            )
+            rows = conn.execute(sql_like, params + [int(limit)]).fetchall()
         return [dict(r) for r in rows]
 
     def get_metadata(self):
@@ -358,7 +387,7 @@ class ConcordanceDialog(wx.Dialog):
         height = int(display_size[1] * 0.85)
         book_name = bible_frame.get_book_display_name(self.book_idx)
         lang_label = _("Hebrew") if self.book_idx < 39 else _("Greek")
-        conc_title = _("Strong's & Young's Concordance")
+        conc_title = _("Strong's & Analytical Concordance")
         super().__init__(
             parent,
             title=f"{book_name} {self.chapter}:{self.verse} - {conc_title} ({lang_label})",
@@ -404,13 +433,22 @@ class ConcordanceDialog(wx.Dialog):
 
         # Bottom action buttons
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
+        self.prev_verse_btn = wx.Button(panel, label=_("Previous Verse (Alt+Left)"))
+        self.next_verse_btn = wx.Button(panel, label=_("Next Verse (Alt+Right)"))
+        self.copy_bilingual_btn = wx.Button(panel, label=_("Copy Verse (AM+EN)"))
         self.search_btn = wx.Button(panel, label=_("Search Concordance (Ctrl+Shift+Y)"))
         self.copy_btn = wx.Button(panel, label=_("Copy All (Ctrl+Shift+C)"))
         self.sources_btn = wx.Button(panel, label=_("Sources"))
         self.close_btn = wx.Button(panel, wx.ID_CLOSE, _("Close"))
-        btn_sizer.Add(self.search_btn, 0, wx.RIGHT, 6)
-        btn_sizer.Add(self.copy_btn, 0, wx.RIGHT, 6)
-        btn_sizer.Add(self.sources_btn, 0, wx.RIGHT, 6)
+        for b in (
+            self.prev_verse_btn,
+            self.next_verse_btn,
+            self.copy_bilingual_btn,
+            self.search_btn,
+            self.copy_btn,
+            self.sources_btn,
+        ):
+            btn_sizer.Add(b, 0, wx.RIGHT, 6)
         btn_sizer.Add(self.close_btn, 0)
         main_sizer.Add(btn_sizer, 0, wx.ALIGN_CENTER | wx.BOTTOM, 8)
 
@@ -419,6 +457,9 @@ class ConcordanceDialog(wx.Dialog):
 
         self.lang_choice.Bind(wx.EVT_CHOICE, self.on_lang_changed)
         self.occ_btn.Bind(wx.EVT_BUTTON, self.on_show_occurrences)
+        self.prev_verse_btn.Bind(wx.EVT_BUTTON, lambda e: self.step_verse(-1))
+        self.next_verse_btn.Bind(wx.EVT_BUTTON, lambda e: self.step_verse(1))
+        self.copy_bilingual_btn.Bind(wx.EVT_BUTTON, self.on_copy_bilingual)
         self.search_btn.Bind(wx.EVT_BUTTON, self.on_open_search)
         self.copy_btn.Bind(wx.EVT_BUTTON, self.on_copy)
         self.sources_btn.Bind(wx.EVT_BUTTON, self.on_show_sources)
@@ -472,7 +513,6 @@ class ConcordanceDialog(wx.Dialog):
         orig_lang = _("Hebrew (Old Testament)") if self.book_idx < 39 else _("Greek (New Testament)")
         am_verse = self.settings.get_translation_verse("Amharic", self.book_idx, self.chapter, self.verse)
         en_verse = self.settings.get_translation_verse("English", self.book_idx, self.chapter, self.verse)
-        ylt_verse = self.verse_data.get("ylt_text", "")
         kjv_strongs = self.verse_data.get("kjv_strongs", "")
 
         lines = [
@@ -489,9 +529,6 @@ class ConcordanceDialog(wx.Dialog):
         if self.lang_mode in ("both", "en"):
             lines.append(_("--- English (KJV) ---"))
             lines.append(en_verse if en_verse else _("(KJV verse not found)"))
-            lines.append("")
-            lines.append(_("--- Young's Literal Translation (YLT, 1898) ---"))
-            lines.append(ylt_verse if ylt_verse else _("(YLT verse not found)"))
             lines.append("")
             lines.append(_("--- KJV Tagged with Strong's Numbers ---"))
             lines.append(kjv_strongs)
@@ -542,6 +579,57 @@ class ConcordanceDialog(wx.Dialog):
         if result == wx.ID_OK:
             self.Close()
 
+    def step_verse(self, delta):
+        """Move to the previous (-1) or next (+1) verse inside the concordance dialog."""
+        if not self.db.is_available():
+            return
+        conn = self.db._get_conn()
+        if delta > 0:
+            row = conn.execute(
+                "SELECT book, chapter, verse FROM verses "
+                "WHERE (book = ? AND chapter = ? AND verse > ?) "
+                "   OR (book = ? AND chapter > ?) "
+                "   OR (book > ?) "
+                "ORDER BY book ASC, chapter ASC, verse ASC LIMIT 1",
+                (self.book_idx, self.chapter, self.verse, self.book_idx, self.chapter, self.book_idx),
+            ).fetchone()
+        else:
+            row = conn.execute(
+                "SELECT book, chapter, verse FROM verses "
+                "WHERE (book = ? AND chapter = ? AND verse < ?) "
+                "   OR (book = ? AND chapter < ?) "
+                "   OR (book < ?) "
+                "ORDER BY book DESC, chapter DESC, verse DESC LIMIT 1",
+                (self.book_idx, self.chapter, self.verse, self.book_idx, self.chapter, self.book_idx),
+            ).fetchone()
+        if not row:
+            ui.message(_("No more verses in this direction."))
+            return
+        self.book_idx, self.chapter, self.verse = int(row["book"]), int(row["chapter"]), int(row["verse"])
+        book_name = self.bible_frame.get_book_display_name(self.book_idx)
+        lang_label = _("Hebrew") if self.book_idx < 39 else _("Greek")
+        conc_title = _("Strong's & Analytical Concordance")
+        self.SetTitle(f"{book_name} {self.chapter}:{self.verse} - {conc_title} ({lang_label})")
+        self.load_data()
+        ui.message(f"{book_name} {self.chapter}:{self.verse}")
+
+    def on_copy_bilingual(self, event):
+        if not self.verse_data:
+            return
+        book_name = self.bible_frame.get_book_display_name(self.book_idx)
+        am = self.settings.get_translation_verse("Amharic", self.book_idx, self.chapter, self.verse)
+        en = self.settings.get_translation_verse("English", self.book_idx, self.chapter, self.verse)
+        parts = [f"{book_name} {self.chapter}:{self.verse}"]
+        if am:
+            parts.append(f"AM: {am}")
+        if en:
+            parts.append(f"KJV: {en}")
+        text = "\n".join(parts)
+        if wx.TheClipboard.Open():
+            wx.TheClipboard.SetData(wx.TextDataObject(text))
+            wx.TheClipboard.Close()
+            ui.message(_("Copied."))
+
     def on_copy(self, event):
         text = self.text_display.GetValue()
         if text and wx.TheClipboard.Open():
@@ -560,12 +648,9 @@ class ConcordanceDialog(wx.Dialog):
             f"- {meta.get('kjv_strongs_source', '')}",
             f"  {meta.get('kjv_strongs_url', '')}",
             "",
-            f"- {meta.get('ylt_source', '')}",
-            f"  {meta.get('ylt_url', '')}",
+            f"- {meta.get('analytical_source', '')}",
             "",
             f"- {meta.get('en_am_source', '')}",
-            "",
-            meta.get("youngs_note", ""),
         ]
         wx.MessageBox(
             "\n".join(msg_lines),
@@ -578,8 +663,15 @@ class ConcordanceDialog(wx.Dialog):
         key = event.GetKeyCode()
         ctrl = event.ControlDown()
         shift = event.ShiftDown()
+        alt = event.AltDown()
         if key == wx.WXK_ESCAPE:
             self.Close()
+            return
+        if alt and key == wx.WXK_LEFT:
+            self.step_verse(-1)
+            return
+        if alt and key == wx.WXK_RIGHT:
+            self.step_verse(1)
             return
         if ctrl and shift and key == ord("C"):
             self.on_copy(None)
@@ -591,7 +683,8 @@ class ConcordanceDialog(wx.Dialog):
             msg = _(
                 "Concordance Hotkeys:\n"
                 "Tab / Shift+Tab: Move between controls\n"
-                "Ctrl+Shift+C: Copy concordance notes\n"
+                "Alt+Left / Alt+Right: Previous / Next verse\n"
+                "Ctrl+Shift+C: Copy all concordance notes\n"
                 "Ctrl+Shift+Y: Open Concordance Search\n"
                 "Esc: Close dialog"
             )
@@ -601,22 +694,21 @@ class ConcordanceDialog(wx.Dialog):
 
 
 class ConcordanceSearchDialog(wx.Dialog):
-    """Search Strong's Hebrew/Greek Concordance & Young's Literal Translation offline."""
+    """Search Analytical Concordance (Young's method) & Strong's Hebrew/Greek offline."""
 
     def __init__(self, parent, bible_frame):
         self.bible_frame = bible_frame
         self.settings = bible_frame.settings
         self.db = ConcordanceDB()
         self.results = []
-        self.ylt_results = []
-        self.mode = "strongs"
+        self.mode = "analytical"
 
         display_size = wx.DisplaySize()
         width = int(display_size[0] * 0.85)
         height = int(display_size[1] * 0.8)
         super().__init__(
             parent,
-            title=_("Search Strong's & Young's Concordance"),
+            title=_("Search Strong's & Analytical Concordance"),
             size=(width, height),
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
@@ -626,7 +718,7 @@ class ConcordanceSearchDialog(wx.Dialog):
         main_sizer = wx.BoxSizer(wx.VERTICAL)
 
         row1 = wx.BoxSizer(wx.HORIZONTAL)
-        lbl = wx.StaticText(panel, label=_("Search query (H#, G#, Hebrew, Greek, English, or Amharic):"))
+        lbl = wx.StaticText(panel, label=_("Search query (English word, H#, G#, Hebrew, Greek, or Amharic):"))
         self.query_ctrl = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER)
         self.search_btn = wx.Button(panel, label=_("Search"))
         row1.Add(lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 5)
@@ -639,10 +731,10 @@ class ConcordanceSearchDialog(wx.Dialog):
         self.scope_choice = wx.Choice(
             panel,
             choices=[
-                _("Strong's Hebrew & Greek"),
+                _("Analytical Concordance (English Word -> Hebrew/Greek Roots)"),
+                _("Strong's Hebrew & Greek Lexicon"),
                 _("Strong's Hebrew only (H)"),
                 _("Strong's Greek only (G)"),
-                _("Young's Literal Translation (YLT)"),
             ],
         )
         self.scope_choice.SetSelection(0)
@@ -661,7 +753,7 @@ class ConcordanceSearchDialog(wx.Dialog):
         main_sizer.Add(self.detail_text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
-        self.action_btn = wx.Button(panel, label=_("Show Occurrences / Open Verse"))
+        self.action_btn = wx.Button(panel, label=_("Show Occurrences"))
         close_btn = wx.Button(panel, wx.ID_CLOSE, _("Close"))
         btn_sizer.Add(self.action_btn, 0, wx.RIGHT, 8)
         btn_sizer.Add(close_btn, 0)
@@ -698,25 +790,30 @@ class ConcordanceSearchDialog(wx.Dialog):
             return
 
         sel = self.scope_choice.GetSelection()
-        if sel == 3:
-            self.mode = "ylt"
-            self.ylt_results = self.db.search_ylt(query, limit=150)
+        if sel == 0 and not re.match(r"^[HG]\d+$", query.upper()) and not any("\u1200" <= c <= "\u137f" for c in query):
+            self.mode = "analytical"
+            self.results = self.db.search_analytical(query, lang_filter="ALL", limit=150)
             items = []
-            for r in self.ylt_results:
-                bname = self.bible_frame.get_book_display_name(r["book"])
-                items.append(f"{bname} {r['chapter']}:{r['verse']} - {r['ylt_text']}")
+            for e in self.results:
+                gloss = e.get("amharic_gloss") or ""
+                short_def = (e.get("strongs_def") or "")[:65]
+                lang_tag = "H" if e["lang"] == "H" else "G"
+                label = f"{e['en_word']} -> {e['id']} ({lang_tag}) {e.get('lemma', '')} [{e.get('translit', '')}] x{e['pair_count']} - {short_def}"
+                if gloss:
+                    label += f" | {gloss[:35]}"
+                items.append(label)
             self.results_list.SetItems(items)
             if items:
                 self.results_list.SetSelection(0)
                 self.on_select(None)
                 self.results_list.SetFocus()
-                ui.message(_("{count} verses found.").format(count=len(items)))
+                ui.message(_("{count} roots found.").format(count=len(items)))
             else:
                 self.detail_text.SetValue("")
                 ui.message(_("No results found."))
         else:
             self.mode = "strongs"
-            lang_filter = ("ALL", "H", "G")[sel]
+            lang_filter = "ALL" if sel in (0, 1) else ("H" if sel == 2 else "G")
             self.results = self.db.search_strongs(query, lang_filter=lang_filter, limit=150)
             items = []
             for e in self.results:
@@ -738,33 +835,28 @@ class ConcordanceSearchDialog(wx.Dialog):
 
     def on_select(self, event):
         idx = self.results_list.GetSelection()
-        if idx == wx.NOT_FOUND:
+        if idx == wx.NOT_FOUND or idx >= len(self.results):
             return
-        if self.mode == "ylt" and idx < len(self.ylt_results):
-            r = self.ylt_results[idx]
-            bname = self.bible_frame.get_book_display_name(r["book"])
-            am = self.settings.get_translation_verse("Amharic", r["book"], r["chapter"], r["verse"])
-            text = f"{bname} {r['chapter']}:{r['verse']}\nYLT: {r['ylt_text']}"
-            if am:
-                text += f"\nAmharic: {am}"
-            self.detail_text.SetValue(text)
-        elif self.mode == "strongs" and idx < len(self.results):
-            self.detail_text.SetValue(format_strongs_entry(self.results[idx], lang_mode="both"))
+        entry = self.results[idx]
+        text = format_strongs_entry(entry, lang_mode="both")
+        if self.mode == "analytical":
+            prefix = _("Analytical match: '{word}' translated from {id} ({count} times)\n\n").format(
+                word=entry.get("en_word", ""),
+                id=entry["id"],
+                count=entry.get("pair_count", 0),
+            )
+            text = prefix + text
+        self.detail_text.SetValue(text)
 
     def on_action(self, event):
         idx = self.results_list.GetSelection()
-        if idx == wx.NOT_FOUND:
+        if idx == wx.NOT_FOUND or idx >= len(self.results):
             return
-        if self.mode == "ylt" and idx < len(self.ylt_results):
-            r = self.ylt_results[idx]
-            self.bible_frame.navigate_to_verse_link(r["book"], r["chapter"], r["verse"], open_in_main=True)
+        dlg = OccurrencesDialog(self, self.bible_frame, self.db, self.results[idx])
+        res = dlg.ShowModal()
+        dlg.Destroy()
+        if res == wx.ID_OK:
             self.EndModal(wx.ID_OK)
-        elif self.mode == "strongs" and idx < len(self.results):
-            dlg = OccurrencesDialog(self, self.bible_frame, self.db, self.results[idx])
-            res = dlg.ShowModal()
-            dlg.Destroy()
-            if res == wx.ID_OK:
-                self.EndModal(wx.ID_OK)
 
     def on_list_key(self, event):
         if event.GetKeyCode() == wx.WXK_RETURN:
