@@ -1,0 +1,396 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: bible 2026.12.25\n"
+"POT-Creation-Date: 2026-12-25 00:00+0300\n"
+"PO-Revision-Date: 2026-12-25 00:00+0300\n"
+"Last-Translator: Abate Tsegaye\n"
+"Language-Team: Amharic\n"
+"Language: am\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "({count} verses)"
+msgstr "({count} ቁጥሮች)"
+
+msgid "--- Amharic Bible ---"
+msgstr "--- የአማርኛ መጽሐፍ ቅዱስ ---"
+
+msgid "--- English (KJV) ---"
+msgstr "--- እንግሊዝኛ (KJV) ---"
+
+msgid "--- KJV Tagged with Strong's Numbers ---"
+msgstr "--- በስትሮንግ ቁጥሮች የተመዘገበ KJV ---"
+
+msgid "--- Strong's Hebrew/Greek Words in This Verse ---"
+msgstr "--- በዚህ ቁጥር ያሉ የስትሮንግ ዕብራይስጥ/ግሪክ ቃላት ---"
+
+msgid "--- Young's Literal Translation (YLT, 1898) ---"
+msgstr "--- የያንግ ቀጥተኛ ትርጉም (YLT, 1898) ---"
+
+msgid "About Application"
+msgstr "ስለ መተግበሪያው"
+
+msgid "Action"
+msgstr "ተግባር"
+
+msgid "All"
+msgstr "ሁሉም"
+
+msgid "All books"
+msgstr "ሁሉም መጻሕፍት"
+
+msgid "Amharic gloss (dictionary)"
+msgstr "የአማርኛ መዝገበ-ቃላት ትርጉም"
+
+msgid "Amharic only"
+msgstr "አማርኛ ብቻ"
+
+msgid "Analytical Concordance Occurrences"
+msgstr "የአናሊቲካል ኮንኮርዳንስ መከሰቻዎች"
+
+msgid "Automatically check for updates on startup"
+msgstr "ሲጀመር ዝማኔዎችን በራስ-ሰር ፈትሽ"
+
+msgid "Bible"
+msgstr "መጽሐፍ ቅዱስ"
+
+msgid "Book"
+msgstr "መጽሐፍ"
+
+msgid "Both (English & Amharic)"
+msgstr "ሁለቱም (እንግሊዝኛ እና አማርኛ)"
+
+msgid "Cancel"
+msgstr "ሰርዝ"
+
+msgid "Case sensitive"
+msgstr "አቢይ/ንዑስ ፊደል ለይ"
+
+msgid "Chapter"
+msgstr "ምዕራፍ"
+
+msgid "Close"
+msgstr "ዝጋ"
+
+msgid "Close tab"
+msgstr "ትር ዝጋ"
+
+msgid "Concordance Help"
+msgstr "የኮንኮርዳንስ እገዛ"
+
+msgid "Concordance Sources"
+msgstr "የኮንኮርዳንስ ምንጮች"
+
+msgid "Concordance database (concordance.db) not found in bibleData."
+msgstr "የኮንኮርዳንስ መረጃ ቋት (concordance.db) በ bibleData ውስጥ አልተገኘም።"
+
+msgid "Concordance database not found."
+msgstr "የኮንኮርዳንስ መረጃ ቋት አልተገኘም።"
+
+msgid "Confirm"
+msgstr "አረጋግጥ"
+
+msgid "Copied."
+msgstr "ተቀድቷል።"
+
+msgid "Copy All (Ctrl+Shift+C)"
+msgstr "ሁሉንም ቅዳ (Ctrl+Shift+C)"
+
+msgid "Copy text with verses reference"
+msgstr "ጽሑፉን ከቁጥር ማጣቀሻ ጋር ቅዳ"
+
+msgid "Decrease font size"
+msgstr "የፊደል መጠን ቀንስ"
+
+msgid "Default"
+msgstr "ነባሪ"
+
+msgid "Deleting"
+msgstr "በማጥፋት ላይ"
+
+msgid "Derivation"
+msgstr "ምንጭ / ስርወ-ቃል"
+
+msgid "Display language:"
+msgstr "የማሳያ ቋንቋ፦"
+
+msgid "Downloaded"
+msgstr "ወርዷል"
+
+msgid "Downloading"
+msgstr "በማውረድ ላይ"
+
+msgid "English only"
+msgstr "እንግሊዝኛ ብቻ"
+
+msgid "Enter reference:"
+msgstr "ማጣቀሻ ያስገቡ፦"
+
+msgid "Error"
+msgstr "ስህተት"
+
+msgid "Filter by Language:"
+msgstr "በቋንቋ አጣራ፦"
+
+msgid "Font size"
+msgstr "የፊደል መጠን"
+
+msgid "Go to"
+msgstr "ወደ"
+
+msgid "Go to reference"
+msgstr "ወደ ማጣቀሻ ሂድ"
+
+msgid "Greek"
+msgstr "ግሪክ"
+
+msgid "Greek (New Testament)"
+msgstr "ግሪክ (አዲስ ኪዳን)"
+
+msgid "Hebrew"
+msgstr "ዕብራይስጥ"
+
+msgid "Hebrew (Old Testament)"
+msgstr "ዕብራይስጥ (ብሉይ ኪዳን)"
+
+msgid "Hebrew/Aramaic"
+msgstr "ዕብራይስጥ/አራማይክ"
+
+msgid "Help"
+msgstr "እገዛ"
+
+msgid "Help file not found."
+msgstr "የእገዛ ፋይል አልተገኘም።"
+
+msgid "Hide and show verse numbers"
+msgstr "የቁጥር ቁጥሮችን አሳይ/ደብቅ"
+
+msgid "Hotkeys"
+msgstr "አቋራጭ ቁልፎች"
+
+msgid "Increase font size"
+msgstr "የፊደል መጠን ጨምር"
+
+msgid "KJV usage"
+msgstr "የKJV አጠቃቀም"
+
+msgid "Meaning (English fallback)"
+msgstr "ትርጉም (እንግሊዝኛ)"
+
+msgid "Meaning (Strong's)"
+msgstr "ትርጉም (ስትሮንግ)"
+
+msgid "New Testament"
+msgstr "አዲስ ኪዳን"
+
+msgid "New tab"
+msgstr "አዲስ ትር"
+
+msgid "Next book"
+msgstr "ቀጣይ መጽሐፍ"
+
+msgid "Next chapter"
+msgstr "ቀጣይ ምዕራፍ"
+
+msgid "Next tab"
+msgstr "ቀጣይ ትር"
+
+msgid "Next translation"
+msgstr "ቀጣይ ትርጉም"
+
+msgid "No Strong's numbers tagged for this verse."
+msgstr "ለዚህ ቁጥር የተመዘገቡ የስትሮንግ ቁጥሮች የሉም።"
+
+msgid "No concordance data found for this verse."
+msgstr "ለዚህ ቁጥር የኮንኮርዳንስ መረጃ አልተገኘም።"
+
+msgid "No parallel references"
+msgstr "ተጓዳኝ ማጣቀሻዎች የሉም"
+
+msgid "No results found."
+msgstr "ምንም ውጤት አልተገኘም።"
+
+msgid "No updates available"
+msgstr "አዲስ ዝማኔ የለም"
+
+msgid "No verse selected"
+msgstr "ቁጥር አልተመረጠም"
+
+msgid "None"
+msgstr "ምንም"
+
+msgid "Not available"
+msgstr "አይገኝም"
+
+msgid "Not downloaded"
+msgstr "አልወረደም"
+
+msgid "Not selected"
+msgstr "አልተመረጠም"
+
+msgid "OK"
+msgstr "እሺ"
+
+msgid "Old Testament"
+msgstr "ብሉይ ኪዳን"
+
+msgid "Open"
+msgstr "ክፈት"
+
+msgid "Open in current tab"
+msgstr "በአሁኑ ትር ክፈት"
+
+msgid "Open in new tab"
+msgstr "በአዲስ ትር ክፈት"
+
+msgid "Open the Bible window"
+msgstr "የመጽሐፍ ቅዱስ መስኮት ክፈት"
+
+msgid "Parallel references"
+msgstr "ተጓዳኝ ማጣቀሻዎች"
+
+msgid "Please enter text to search."
+msgstr "እባክዎ የሚፈለግ ጽሑፍ ያስገቡ።"
+
+msgid "Please select a book and chapter."
+msgstr "እባክዎ መጽሐፍና ምዕራፍ ይምረጡ።"
+
+msgid "Please select a verse first."
+msgstr "እባክዎ መጀመሪያ ቁጥር ይምረጡ።"
+
+msgid "Please wait!"
+msgstr "እባክዎ ይጠብቁ!"
+
+msgid "Previous book"
+msgstr "ያለፈ መጽሐፍ"
+
+msgid "Previous chapter"
+msgstr "ያለፈ ምዕራፍ"
+
+msgid "Previous tab"
+msgstr "ያለፈ ትር"
+
+msgid "Previous translation"
+msgstr "ያለፈ ትርጉም"
+
+msgid "Quick view"
+msgstr "ፈጣን እይታ"
+
+msgid "Reading Plans Management"
+msgstr "የንባብ እቅዶች አስተዳደር"
+
+msgid "Reading plans"
+msgstr "የንባብ እቅዶች"
+
+msgid "Regular expressions"
+msgstr "መደበኛ መግለጫዎች (Regex)"
+
+msgid "Scope:"
+msgstr "ወሰን፦"
+
+msgid "Search"
+msgstr "ፈልግ"
+
+msgid "Search Concordance"
+msgstr "ኮንኮርዳንስ ፈልግ"
+
+msgid "Search Concordance (Ctrl+Shift+Y)"
+msgstr "ኮንኮርዳንስ ፈልግ (Ctrl+Shift+Y)"
+
+msgid "Search Strong's & Young's Concordance"
+msgstr "የስትሮንግ እና ያንግ ኮንኮርዳንስ ፈልግ"
+
+msgid "Search in Bible"
+msgstr "በመጽሐፍ ቅዱስ ውስጥ ፈልግ"
+
+msgid "Search on page"
+msgstr "በገጹ ላይ ፈልግ"
+
+msgid "Search query (H#, G#, Hebrew, Greek, English, or Amharic):"
+msgstr "የፍለጋ ቃል (H#፣ G#፣ ዕብራይስጥ፣ ግሪክ፣ እንግሊዝኛ ወይም አማርኛ)፦"
+
+msgid "Search results"
+msgstr "የፍለጋ ውጤቶች"
+
+msgid "Selected"
+msgstr "ተመርጧል"
+
+msgid "Settings"
+msgstr "ቅንብሮች"
+
+msgid "Show Occurrences / Open Verse"
+msgstr "መከሰቻዎችን አሳይ / ቁጥር ክፈት"
+
+msgid "Show all verses"
+msgstr "ሁሉንም ቁጥሮች አሳይ"
+
+msgid "Show parallel references"
+msgstr "ተጓዳኝ ማጣቀሻዎችን አሳይ"
+
+msgid "Sources"
+msgstr "ምንጮች"
+
+msgid "Strong's & Young's Concordance"
+msgstr "የስትሮንግ እና ያንግ ኮንኮርዳንስ"
+
+msgid "Strong's Greek only (G)"
+msgstr "የስትሮንግ ግሪክ ብቻ (G)"
+
+msgid "Strong's Hebrew & Greek"
+msgstr "የስትሮንግ ዕብራይስጥ እና ግሪክ"
+
+msgid "Strong's Hebrew only (H)"
+msgstr "የስትሮንግ ዕብራይስጥ ብቻ (H)"
+
+msgid "Strong's word:"
+msgstr "የስትሮንግ ቃል፦"
+
+msgid "Success"
+msgstr "ተሳክቷል"
+
+msgid "Tab"
+msgstr "ትር"
+
+msgid "Tabs"
+msgstr "ትሮች"
+
+msgid "Text not found."
+msgstr "ጽሑፍ አልተገኘም።"
+
+msgid "Tools"
+msgstr "መሣሪያዎች"
+
+msgid "Translation"
+msgstr "ትርጉም"
+
+msgid "Translations Management"
+msgstr "የትርጉሞች አስተዳደር"
+
+msgid "Verse numbers {state}"
+msgstr "የቁጥር ቁጥሮች {state}"
+
+msgid "View"
+msgstr "እይታ"
+
+msgid "Whole word"
+msgstr "ሙሉ ቃል"
+
+msgid "Young's Literal Translation (YLT)"
+msgstr "የያንግ ቀጥተኛ ትርጉም (YLT)"
+
+msgid "hidden"
+msgstr "ተደብቀዋል"
+
+msgid "of"
+msgstr "ከ"
+
+msgid "shown"
+msgstr "ታይተዋል"
+
+msgid "{count} entries found."
+msgstr "{count} ቃላት ተገኝተዋል።"
+
+msgid "{count} verses found."
+msgstr "{count} ቁጥሮች ተገኝተዋል።"
+

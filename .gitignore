@@ -1,0 +1,17 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaged NVDA add-on releases (uploaded to GitHub Releases instead of git tree)
+*.nvda-addon
+dist/
+build/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+.vscode/
+.idea/
