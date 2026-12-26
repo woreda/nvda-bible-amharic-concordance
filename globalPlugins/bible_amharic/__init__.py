@@ -1,5 +1,6 @@
 import addonHandler
 import os
+import globalCommands
 import globalPluginHandler
 import scriptHandler
 import wx
@@ -704,24 +705,52 @@ class BibleSettingsPanel(SettingsPanel):
         self.update_plan_buttons_state()
 
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
-    scriptCategory = _("Bible")
+    scriptCategory = globalCommands.SCRCAT_TOOLS
 
     def __init__(self):
         super(GlobalPlugin, self).__init__()
         self.update_manager = UpdateManager(self)
         self.pending_update = None
         self._bible_frame = None
+        self._tools_menu_item = None
         self.cache_timer = wx.Timer()
         self.cache_timer.Bind(wx.EVT_TIMER, self.on_clear_cache_timer)
 
         BibleSettingsPanel.setSettings(Settings())
         BibleSettingsPanel.plugin_instance = self
         gui.settingsDialogs.NVDASettingsDialog.categoryClasses.append(BibleSettingsPanel)
-        
+
+        self._register_tools_menu_item()
+
         if Settings().get_setting("auto_check_updates", True) and not globalVars.appArgs.secure:
             threading.Thread(target=self.check_for_updates_wrapper, daemon=True).start()
 
+    def _register_tools_menu_item(self):
+        try:
+            tools_menu = gui.mainFrame.sysTrayIcon.toolsMenu
+            if tools_menu is not None:
+                self._tools_menu_item = tools_menu.Append(
+                    wx.ID_ANY,
+                    _("Bible Amharic"),
+                    _("Open Bible Amharic window"),
+                )
+                gui.mainFrame.sysTrayIcon.Bind(
+                    wx.EVT_MENU,
+                    lambda evt: wx.CallAfter(self.startBibleApplication),
+                    self._tools_menu_item,
+                )
+        except Exception:
+            self._tools_menu_item = None
+
     def terminate(self):
+        try:
+            if self._tools_menu_item is not None:
+                tools_menu = gui.mainFrame.sysTrayIcon.toolsMenu
+                if tools_menu is not None:
+                    tools_menu.Remove(self._tools_menu_item)
+                self._tools_menu_item = None
+        except Exception:
+            pass
         try:
             if self.cache_timer and self.cache_timer.IsRunning():
                 self.cache_timer.Stop()
@@ -808,8 +837,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 self.openBibleWindow()
 
     @scriptHandler.script(
-        description=_("Open the Bible window"),
-        gesture="kb:NVDA+x"
+        description=_("Open Bible Amharic window"),
+        category=globalCommands.SCRCAT_TOOLS,
+        gesture="kb:NVDA+z"
     )
     def script_openBibleWindow(self, gesture):
         self.startBibleApplication()

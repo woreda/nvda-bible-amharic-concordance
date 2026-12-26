@@ -4,8 +4,34 @@ import globalVars
 import languageHandler
 import json
 import os
-import requests
+import urllib.request
+import urllib.error
 import wx
+
+
+class _HttpResponse:
+    def __init__(self, status_code, content):
+        self.status_code = status_code
+        self.content = content
+
+    def json(self):
+        return json.loads(self.content.decode("utf-8"))
+
+    def iter_content(self, chunk_size=8192):
+        for i in range(0, len(self.content), chunk_size):
+            yield self.content[i : i + chunk_size]
+
+
+def _http_get(url, timeout=15, headers=None, stream=False):
+    hdrs = {"User-Agent": "nvda-bible-amharic-concordance"}
+    if headers:
+        hdrs.update(headers)
+    req = urllib.request.Request(url, headers=hdrs)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return _HttpResponse(getattr(resp, "status", 200), resp.read())
+    except urllib.error.HTTPError as e:
+        return _HttpResponse(e.code, b"")
 
 user_config_dir = globalVars.appArgs.configPath
 LEGACY_SETTINGS_FILE = os.path.join(user_config_dir, 'bible.json')
@@ -324,7 +350,7 @@ class Settings:
             repo_name = "nvda-bible-plugin"
             branch = "master"
             api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/plans?ref={branch}"
-            response = requests.get(api_url, timeout=10)
+            response = _http_get(api_url, timeout=10)
             if response.status_code != 200:
                 return []
             folders = response.json()
@@ -335,7 +361,7 @@ class Settings:
             ]
             selected_lang = current_lang if current_lang in available_lang_folders else 'en'
             api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/plans/{selected_lang}?ref={branch}"
-            response = requests.get(api_url, timeout=10)
+            response = _http_get(api_url, timeout=10)
             if response.status_code != 200:
                 return []
             files = response.json()
@@ -364,7 +390,7 @@ class Settings:
             current_lang = languageHandler.getLanguage().split('_')[0].lower()
 
             api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/plans?ref={branch}"
-            response = requests.get(api_url, timeout=10)
+            response = _http_get(api_url, timeout=10)
             if response.status_code != 200: return False
             
             folders = response.json()
@@ -372,7 +398,7 @@ class Settings:
             selected_lang = current_lang if current_lang in available_langs else 'en'
 
             api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/plans/{selected_lang}?ref={branch}"
-            response = requests.get(api_url, timeout=10)
+            response = _http_get(api_url, timeout=10)
             if response.status_code != 200: return False
 
             files = response.json()
@@ -385,7 +411,7 @@ class Settings:
 
             success_count = 0
             for name, url in download_map.items():
-                plan_response = requests.get(url, timeout=20)
+                plan_response = _http_get(url, timeout=20)
                 if plan_response.status_code == 200:
                     plan_data = plan_response.json()
                     plan_path = os.path.join(PLANS_PATH, f"{name}.json")
@@ -413,7 +439,7 @@ class Settings:
             folder_path = "translations"
             branch = "master"
             api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/{folder_path}?ref={branch}"
-            response = requests.get(api_url, timeout=10)
+            response = _http_get(api_url, timeout=10)
             if response.status_code == 200:
                 files = response.json()
                 for file in files:
@@ -477,7 +503,7 @@ class Settings:
             branch = "master"
 
             api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/translations?ref={branch}"
-            response = requests.get(api_url, timeout=15)
+            response = _http_get(api_url, timeout=15)
             if response.status_code != 200:
                 return False
             
@@ -494,7 +520,7 @@ class Settings:
 
             success_count = 0
             for name, url in download_map.items():
-                zip_response = requests.get(url, stream=True, timeout=30)
+                zip_response = _http_get(url, stream=True, timeout=30)
                 if zip_response.status_code != 200:
                     continue
 
@@ -689,7 +715,7 @@ class Settings:
             branch = "master"
             current_lang = languageHandler.getLanguage().split('_')[0].lower()
             api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/plans?ref={branch}"
-            response = requests.get(api_url, timeout=10)
+            response = _http_get(api_url, timeout=10)
             if response.status_code != 200:
                 return None
             folders = response.json()
@@ -700,7 +726,7 @@ class Settings:
             ]
             selected_lang = current_lang if current_lang in available_lang_folders else 'en'
             api_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/contents/plans/{selected_lang}?ref={branch}"
-            response = requests.get(api_url, timeout=10)
+            response = _http_get(api_url, timeout=10)
             if response.status_code != 200:
                 return None
             files = response.json()
@@ -712,7 +738,7 @@ class Settings:
                     break
             if not download_url:
                 return None
-            plan_response = requests.get(download_url, timeout=30)
+            plan_response = _http_get(download_url, timeout=30)
             if plan_response.status_code != 200:
                 return None
             plan_data = plan_response.json()

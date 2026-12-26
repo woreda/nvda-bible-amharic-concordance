@@ -1,19 +1,19 @@
 import addonHandler
-import requests
 import json
+import os
+import re
 import threading
-import wx
+import time
+import urllib.error
+import urllib.request
+import winsound
+import core
+import globalVars
 import gui
 import ui
-import globalVars
-import os
-import core
-import winsound
-import time
+import wx
 
 addonHandler.initTranslation()
-
-import re
 
 
 def _parse_version(version_str):
@@ -43,13 +43,9 @@ class UpdateManager:
             current_version = current_addon.manifest["version"]
             current_version_tuple = _parse_version(current_version)
 
-            response = requests.get(
-                LATEST_RELEASE_URL,
-                headers=GITHUB_HEADERS,
-                timeout=10
-            )
-            response.raise_for_status()
-            data = response.json()
+            req = urllib.request.Request(LATEST_RELEASE_URL, headers=GITHUB_HEADERS)
+            with urllib.request.urlopen(req, timeout=10) as response:
+                data = json.loads(response.read().decode("utf-8"))
             if not isinstance(data, dict):
                 raise ValueError("Unexpected response from GitHub releases API.")
 
@@ -80,7 +76,7 @@ class UpdateManager:
                 wx.CallAfter(gui.messageBox,
                             _("No updates available"),
                             _("Bible Amharic Update"), wx.OK | wx.ICON_INFORMATION)
-        except (requests.exceptions.RequestException, ValueError, KeyError) as e:
+        except (urllib.error.URLError, urllib.error.HTTPError, OSError, ValueError, KeyError) as e:
             if not is_start:
                 wx.CallAfter(gui.messageBox,
                             _("Update check failed: ") + str(e),
@@ -114,16 +110,16 @@ class UpdateManager:
         beep_thread.start()
         temp_path = os.path.join(globalVars.appArgs.configPath, "bible_amharic_update.nvda-addon")
         try:
-            response = requests.get(
+            req = urllib.request.Request(
                 download_url,
                 headers={"User-Agent": GITHUB_HEADERS["User-Agent"]},
-                timeout=60
             )
-            response.raise_for_status()
+            with urllib.request.urlopen(req, timeout=60) as response:
+                addon_bytes = response.read()
 
             os.makedirs(os.path.dirname(temp_path), exist_ok=True)
             with open(temp_path, "wb") as f:
-                f.write(response.content)
+                f.write(addon_bytes)
 
             cur_addon = addonHandler.getCodeAddon()
             bundle = addonHandler.AddonBundle(temp_path)

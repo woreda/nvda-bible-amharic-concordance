@@ -1,6 +1,7 @@
+import gzip
+import json
 import os
 import re
-import sqlite3
 import threading
 
 import addonHandler
@@ -10,214 +11,249 @@ import wx
 addonHandler.initTranslation()
 
 PLUGIN_DIR = os.path.dirname(__file__)
-CONCORDANCE_DB_PATH = os.path.join(PLUGIN_DIR, "bibleData", "concordance.db")
+CONCORDANCE_DIR = os.path.join(PLUGIN_DIR, "bibleData", "concordance")
 
 
 class ConcordanceDB:
-    """Thread-safe offline SQLite reader for Strong's & Analytical (Young's-style) Concordance data."""
+    """Thread-safe offline JSON+gzip reader for Strong's & Analytical Concordance data.
+    Uses only Python core builtins (gzip, json) so it works on every NVDA version (no sqlite3 needed).
+    """
 
     _instance = None
     _lock = threading.Lock()
 
-    def __new__(cls, db_path=CONCORDANCE_DB_PATH):
+    def __new__(cls, data_dir=CONCORDANCE_DIR):
         with cls._lock:
-            if cls._instance is None or cls._instance.db_path != db_path:
+            if cls._instance is None or cls._instance.data_dir != data_dir:
                 inst = super().__new__(cls)
-                inst.db_path = db_path
-                inst._local = threading.local()
+                inst.data_dir = data_dir
+                inst._loaded = False
+                inst._load_lock = threading.Lock()
+                inst._strongs = {}
+                inst._verses_map = {}
+                inst._verse_order = []
+                inst._verse_pos = {}
+                inst._occurrences = {}
+                inst._analytical = {}
+                inst._en_am = {}
+                inst._metadata = {}
                 cls._instance = inst
             return cls._instance
 
     def is_available(self):
-        return os.path.exists(self.db_path)
+        return os.path.isfile(os.path.join(self.data_dir, "strongs.json.gz")) and os.path.isfile(
+            os.path.join(self.data_dir, "verses.json.gz")
+        )
 
-    def _get_conn(self):
-        conn = getattr(self._local, "conn", None)
-        if conn is None:
-            conn = sqlite3.connect(self.db_path, check_same_thread=False)
-            conn.row_factory = sqlite3.Row
-            self._local.conn = conn
-        return conn
+    def _ensure_loaded(self):
+        if self._loaded:
+            return True
+        with self._load_lock:
+            if self._loaded:
+                return True
+            if not self.is_available():
+                return False
+
+            with gzip.open(os.path.join(self.data_dir, "strongs.json.gz"), "rt", encoding="utf-8") as f:
+                raw_s = json.load(f)
+            strongs = {}
+            for sid, arr in raw_s.items():
+                strongs[sid] = {
+                    "id": sid,
+                    "lang": arr[0],
+                    "lemma": arr[1],
+                    "translit": arr[2],
+                    "pron": arr[3],
+                    "derivation": arr[4],
+                    "strongs_def": arr[5],
+                    "kjv_def": arr[6],
+                    "amharic_gloss": arr[7],
+                    "occurrences": arr[8],
+                }
+
+            with gzip.open(os.path.join(self.data_dir, "verses.json.gz"), "rt", encoding="utf-8") as f:
+                raw_v = json.load(f)
+            verses_map = {}
+            verse_order = []
+            verse_pos = {}
+            occurrences = {}
+            for i, row in enumerate(raw_v):
+                b, c, v, text, nums_str = row[0], row[1], row[2], row[3], row[4]
+                key = (b, c, v)
+                nums = [n for n in nums_str.split(",") if n] if nums_str else []
+                verses_map[key] = (text, nums)
+                verse_order.append(key)
+                verse_pos[key] = i
+                for n in nums:
+                    occurrences.setdefault(n, []).append(key)
+
+            analytical_path = os.path.join(self.data_dir, "analytical.json.gz")
+            if os.path.isfile(analytical_path):
+                with gzip.open(analytical_path, "rt", encoding="utf-8") as f:
+                    analytical = json.load(f)
+            else:
+                analytical = {}
+
+            en_am_path = os.path.join(self.data_dir, "en_am_gloss.json.gz")
+            if os.path.isfile(en_am_path):
+                with gzip.open(en_am_path, "rt", encoding="utf-8") as f:
+                    en_am = json.load(f)
+            else:
+                en_am = {}
+
+            meta_path = os.path.join(self.data_dir, "metadata.json")
+            if os.path.isfile(meta_path):
+                with open(meta_path, "r", encoding="utf-8") as f:
+                    metadata = json.load(f)
+            else:
+                metadata = {}
+
+            self._strongs = strongs
+            self._verses_map = verses_map
+            self._verse_order = verse_order
+            self._verse_pos = verse_pos
+            self._occurrences = occurrences
+            self._analytical = analytical
+            self._en_am = en_am
+            self._metadata = metadata
+            self._loaded = True
+            return True
 
     def get_verse(self, book_idx, chapter, verse):
         """Return dict with kjv_strongs and list of Strong's entries for a verse."""
-        if not self.is_available():
+        if not self._ensure_loaded():
             return None
-        conn = self._get_conn()
-        row = conn.execute(
-            "SELECT kjv_strongs, strongs_nums FROM verses "
-            "WHERE book = ? AND chapter = ? AND verse = ?",
-            (int(book_idx), int(chapter), int(verse)),
-        ).fetchone()
-        if not row:
+        key = (int(book_idx), int(chapter), int(verse))
+        data = self._verses_map.get(key)
+        if not data:
             return None
-
-        nums = [n for n in (row["strongs_nums"] or "").split(",") if n]
-        entries = []
-        if nums:
-            placeholders = ",".join("?" for _ in nums)
-            found = conn.execute(
-                f"SELECT id, lang, lemma, translit, pron, derivation, "
-                f"strongs_def, kjv_def, amharic_gloss, occurrences "
-                f"FROM strongs WHERE id IN ({placeholders})",
-                nums,
-            ).fetchall()
-            by_id = {r["id"]: dict(r) for r in found}
-            entries = [by_id[n] for n in nums if n in by_id]
-
+        text, nums = data
+        entries = [self._strongs[n] for n in nums if n in self._strongs]
         return {
-            "book": int(book_idx),
-            "chapter": int(chapter),
-            "verse": int(verse),
-            "kjv_strongs": row["kjv_strongs"],
-            "strongs_nums": nums,
+            "book": key[0],
+            "chapter": key[1],
+            "verse": key[2],
+            "kjv_strongs": text,
+            "strongs_nums": list(nums),
             "entries": entries,
         }
 
+    def step_verse_ref(self, book_idx, chapter, verse, delta):
+        """Return adjacent (book, chapter, verse) tuple or None if at boundary."""
+        if not self._ensure_loaded():
+            return None
+        key = (int(book_idx), int(chapter), int(verse))
+        pos = self._verse_pos.get(key)
+        if pos is None:
+            return None
+        target = pos + (1 if delta > 0 else -1)
+        if 0 <= target < len(self._verse_order):
+            return self._verse_order[target]
+        return None
+
     def get_strongs_entry(self, strongs_id):
-        if not self.is_available() or not strongs_id:
+        if not self._ensure_loaded() or not strongs_id:
             return None
         sid = strongs_id.strip().upper()
         m = re.match(r"^([HG])0*(\d+)$", sid)
         if not m:
             return None
         sid = f"{m.group(1)}{int(m.group(2))}"
-        row = self._get_conn().execute(
-            "SELECT id, lang, lemma, translit, pron, derivation, "
-            "strongs_def, kjv_def, amharic_gloss, occurrences "
-            "FROM strongs WHERE id = ?",
-            (sid,),
-        ).fetchone()
-        return dict(row) if row else None
+        entry = self._strongs.get(sid)
+        return dict(entry) if entry else None
 
     def get_occurrences(self, strongs_id, limit=500):
         """Return list of (book_idx, chapter, verse) tuples where Strong's ID occurs."""
-        if not self.is_available():
+        if not self._ensure_loaded():
             return []
         sid = strongs_id.strip().upper()
-        rows = self._get_conn().execute(
-            "SELECT ref_int FROM occurrences WHERE strongs_id = ? "
-            "ORDER BY ref_int LIMIT ?",
-            (sid, int(limit)),
-        ).fetchall()
-        results = []
-        for r in rows:
-            ref = r["ref_int"]
-            book = ref // 1000000
-            chapter = (ref % 1000000) // 1000
-            verse = ref % 1000
-            results.append((book, chapter, verse))
-        return results
+        return list(self._occurrences.get(sid, [])[: int(limit)])
 
-    def search_strongs(self, query, lang_filter="ALL", limit=100):
+    def search_strongs(self, query, lang_filter="ALL", limit=150):
         """Search Strong's Hebrew/Greek entries by ID, lemma, English, or Amharic."""
-        if not self.is_available() or not query:
+        if not self._ensure_loaded() or not query:
             return []
         q = query.strip()
         if not q:
             return []
-        conn = self._get_conn()
 
-        # Exact Strong's ID lookup (e.g. H7225, G26)
         m = re.match(r"^([HG])0*(\d+)$", q.upper())
         if m:
-            sid = f"{m.group(1)}{int(m.group(2))}"
-            entry = self.get_strongs_entry(sid)
+            entry = self.get_strongs_entry(f"{m.group(1)}{int(m.group(2))}")
             return [entry] if entry else []
 
-        like = f"%{q}%"
-        params = []
-        lang_clause = ""
-        if lang_filter in ("H", "G"):
-            lang_clause = "AND lang = ? "
-            params.append(lang_filter)
+        q_low = q.lower()
+        is_amharic = any("\u1200" <= c <= "\u137f" for c in q)
+        en_terms = []
+        if is_amharic:
+            for en_w, am_w in self._en_am.items():
+                if q in am_w and len(en_w) >= 3:
+                    en_terms.append(en_w)
+                    if len(en_terms) >= 12:
+                        break
 
-        # If Amharic characters are present, search amharic_gloss AND reverse-lookup en_am_gloss
-        if any("\u1200" <= c <= "\u137f" for c in q):
-            en_hits = [
-                r["en"]
-                for r in conn.execute(
-                    "SELECT en FROM en_am_gloss WHERE am LIKE ? LIMIT 25",
-                    (like,),
-                ).fetchall()
-            ]
-            conds = ["amharic_gloss LIKE ?"]
-            q_params = [like]
-            for en_word in en_hits[:10]:
-                if len(en_word) >= 3:
-                    conds.append("kjv_def LIKE ?")
-                    q_params.append(f"%{en_word}%")
-            sql = (
-                "SELECT id, lang, lemma, translit, pron, derivation, "
-                "strongs_def, kjv_def, amharic_gloss, occurrences "
-                f"FROM strongs WHERE ({' OR '.join(conds)}) {lang_clause}"
-                "ORDER BY occurrences DESC LIMIT ?"
-            )
-            rows = conn.execute(sql, q_params + params + [int(limit)]).fetchall()
-            return [dict(r) for r in rows]
+        hits = []
+        for entry in self._strongs.values():
+            if lang_filter in ("H", "G") and entry["lang"] != lang_filter:
+                continue
+            if is_amharic:
+                am_gloss = entry["amharic_gloss"]
+                kjv_low = entry["kjv_def"].lower()
+                if q in am_gloss or any(t in kjv_low for t in en_terms):
+                    hits.append(entry)
+            else:
+                if (
+                    q in entry["lemma"]
+                    or q_low in entry["translit"].lower()
+                    or q_low in entry["kjv_def"].lower()
+                    or q_low in entry["strongs_def"].lower()
+                    or q_low in entry["id"].lower()
+                ):
+                    hits.append(entry)
 
-        # General search (English, transliteration, Hebrew/Greek lemma)
-        sql = (
-            "SELECT id, lang, lemma, translit, pron, derivation, "
-            "strongs_def, kjv_def, amharic_gloss, occurrences "
-            "FROM strongs WHERE ("
-            "  lemma LIKE ? OR translit LIKE ? OR kjv_def LIKE ? "
-            "  OR strongs_def LIKE ? OR id LIKE ?"
-            f") {lang_clause}"
-            "ORDER BY occurrences DESC LIMIT ?"
-        )
-        rows = conn.execute(
-            sql, [like, like, like, like, like] + params + [int(limit)]
-        ).fetchall()
-        return [dict(r) for r in rows]
+        hits.sort(key=lambda e: e["occurrences"], reverse=True)
+        return [dict(e) for e in hits[: int(limit)]]
 
     def search_analytical(self, en_word, lang_filter="ALL", limit=150):
         """Young's-style Analytical Concordance lookup:
         Given an English KJV word, return every distinct Hebrew/Greek Strong's root
         translated as that word, ordered by pair occurrence count.
         """
-        if not self.is_available() or not en_word:
+        if not self._ensure_loaded() or not en_word:
             return []
         w = en_word.strip().lower()
         if not w:
             return []
-        conn = self._get_conn()
-        params = [w]
-        lang_clause = ""
-        if lang_filter in ("H", "G"):
-            lang_clause = "AND s.lang = ? "
-            params.append(lang_filter)
 
-        sql = (
-            "SELECT a.en_word, a.count AS pair_count, "
-            "s.id, s.lang, s.lemma, s.translit, s.pron, s.derivation, "
-            "s.strongs_def, s.kjv_def, s.amharic_gloss, s.occurrences "
-            "FROM analytical_map a JOIN strongs s ON s.id = a.strongs_id "
-            f"WHERE a.en_word = ? {lang_clause}"
-            "ORDER BY a.count DESC LIMIT ?"
-        )
-        rows = conn.execute(sql, params + [int(limit)]).fetchall()
-        if not rows:
-            # Prefix fallback (e.g. 'lov' -> 'love', 'loved', 'loveth')
-            params = [f"{w}%"]
-            if lang_filter in ("H", "G"):
-                params.append(lang_filter)
-            sql_like = (
-                "SELECT a.en_word, a.count AS pair_count, "
-                "s.id, s.lang, s.lemma, s.translit, s.pron, s.derivation, "
-                "s.strongs_def, s.kjv_def, s.amharic_gloss, s.occurrences "
-                "FROM analytical_map a JOIN strongs s ON s.id = a.strongs_id "
-                f"WHERE a.en_word LIKE ? {lang_clause}"
-                "ORDER BY a.count DESC LIMIT ?"
-            )
-            rows = conn.execute(sql_like, params + [int(limit)]).fetchall()
-        return [dict(r) for r in rows]
+        pairs = []
+        if w in self._analytical:
+            for sid, cnt in self._analytical[w]:
+                pairs.append((w, sid, cnt))
+        else:
+            for word, items in self._analytical.items():
+                if word.startswith(w):
+                    for sid, cnt in items:
+                        pairs.append((word, sid, cnt))
+
+        results = []
+        for word, sid, cnt in pairs:
+            entry = self._strongs.get(sid)
+            if not entry:
+                continue
+            if lang_filter in ("H", "G") and entry["lang"] != lang_filter:
+                continue
+            item = dict(entry)
+            item["en_word"] = word
+            item["pair_count"] = cnt
+            results.append(item)
+
+        results.sort(key=lambda r: r["pair_count"], reverse=True)
+        return results[: int(limit)]
 
     def get_metadata(self):
-        if not self.is_available():
+        if not self._ensure_loaded():
             return {}
-        rows = self._get_conn().execute("SELECT key, value FROM metadata").fetchall()
-        return {r["key"]: r["value"] for r in rows}
+        return dict(self._metadata)
 
 
 def format_strongs_entry(entry, lang_mode="both"):
@@ -479,7 +515,7 @@ class ConcordanceDialog(wx.Dialog):
     def load_data(self):
         if not self.db.is_available():
             self.text_display.SetValue(
-                _("Concordance database (concordance.db) not found in bibleData.")
+                _("Concordance data folder (bibleData/concordance) not found.")
             )
             self.occ_btn.Disable()
             return
@@ -581,31 +617,11 @@ class ConcordanceDialog(wx.Dialog):
 
     def step_verse(self, delta):
         """Move to the previous (-1) or next (+1) verse inside the concordance dialog."""
-        if not self.db.is_available():
-            return
-        conn = self.db._get_conn()
-        if delta > 0:
-            row = conn.execute(
-                "SELECT book, chapter, verse FROM verses "
-                "WHERE (book = ? AND chapter = ? AND verse > ?) "
-                "   OR (book = ? AND chapter > ?) "
-                "   OR (book > ?) "
-                "ORDER BY book ASC, chapter ASC, verse ASC LIMIT 1",
-                (self.book_idx, self.chapter, self.verse, self.book_idx, self.chapter, self.book_idx),
-            ).fetchone()
-        else:
-            row = conn.execute(
-                "SELECT book, chapter, verse FROM verses "
-                "WHERE (book = ? AND chapter = ? AND verse < ?) "
-                "   OR (book = ? AND chapter < ?) "
-                "   OR (book < ?) "
-                "ORDER BY book DESC, chapter DESC, verse DESC LIMIT 1",
-                (self.book_idx, self.chapter, self.verse, self.book_idx, self.chapter, self.book_idx),
-            ).fetchone()
-        if not row:
+        next_ref = self.db.step_verse_ref(self.book_idx, self.chapter, self.verse, delta)
+        if not next_ref:
             ui.message(_("No more verses in this direction."))
             return
-        self.book_idx, self.chapter, self.verse = int(row["book"]), int(row["chapter"]), int(row["verse"])
+        self.book_idx, self.chapter, self.verse = next_ref
         book_name = self.bible_frame.get_book_display_name(self.book_idx)
         lang_label = _("Hebrew") if self.book_idx < 39 else _("Greek")
         conc_title = _("Strong's & Analytical Concordance")

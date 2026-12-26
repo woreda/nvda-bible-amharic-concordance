@@ -1,4 +1,4 @@
-# bible-amharic (አማርኛና እንግሊዝኛ) — እትም 2026.12.26
+# bible-amharic (አማርኛና እንግሊዝኛ) — እትም 2026.12.27
 
 ይህ የNVDA ተጨማሪ (`bible-amharic`) ቅዱሳት መጻሕፍትን በ**አማርኛ** እና በ**እንግሊዝኛ (KJV)** በቀላሉ ለማንበብና ለማጥናት የተዘጋጀ ሲሆን፣ ከመስመር ውጭ የሚሠራ **የስትሮንግ ኮንኮርዳንስ** (ዕብራይስጥና ግሪክ)፣ በያንግ ዘዴ የተዘጋጀ **አናሊቲካል ኮንኮርዳንስ** (እያንዳንዱን የእንግሊዝኛ ቃል ወደ ዕብራይስጥ/ግሪክ ስርወ-ቃላት የሚከፍል)፣ **ዕልባቶችና ማስታወሻዎች**፣ **የሁለት ቋንቋ ፈጣን እይታ** እና **የአማርኛ መጽሐፍ ስሞችና አህጽሮተ ቃላትን** (`ዘፍ 1:1`, `መዝ 23:1`, `ዮሐ 3:16`) ያካትታል።
 
@@ -14,7 +14,7 @@
 
 ### የኮንኮርዳንስ መረጃ ምንጮች
 
-ሁሉም የኮንኮርዳንስ መረጃ በ `globalPlugins/bible_amharic/bibleData/concordance.db` ውስጥ ተካትቷል፦
+ሁሉም የኮንኮርዳንስ መረጃ በ `globalPlugins/bible_amharic/bibleData/concordance/` ውስጥ ተካትቷል፦
 
 - **የስትሮንግ የዕብራይስጥና የግሪክ መዝገበ ቃላት (8,674 + 5,523 ቃላት):** [Open Scriptures Strong's](https://github.com/openscriptures/strongs) (CC-BY-SA)።
 - **በስትሮንግ ቁጥሮች የተመዘገበ KJV (31,102 ቁጥሮች):** [mattatanner/kjv_strongs](https://github.com/mattatanner/kjv_strongs)።
@@ -26,7 +26,7 @@
 
 ## ዋና መስኮት አቋራጭ ቁልፎች
 
-- **መጽሐፍ ቅዱስን ለመክፈት:** `NVDA+X`
+- **መጽሐፍ ቅዱስን ለመክፈት:** `NVDA+Z` (ወይም **NVDA ምናሌ → Tools → Bible Amharic**፤ በInput Gestures ውስጥ በ**Tools** ምድብ ይገኛል)
 - **የስትሮንግ እና አናሊቲካል ኮንኮርዳንስ:** `Ctrl+Shift+S` (በውስጡ `Alt+Left`/`Alt+Right` ለቀዳሚ/ቀጣይ ቁጥር)
 - **የኮንኮርዳንስ ፍለጋ:** `Ctrl+Shift+Y`
 - **ቁጥሩን በሌላኛው ቋንቋ ለመስማት:** `Ctrl+D`

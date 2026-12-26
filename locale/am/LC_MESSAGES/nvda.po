@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: bible-amharic 2026.12.26\n"
+"Project-Id-Version: bible-amharic 2026.12.27\n"
 "POT-Creation-Date: 2026-12-26 00:00+0300\n"
 "PO-Revision-Date: 2026-12-26 00:00+0300\n"
 "Last-Translator: Abate Tsegaye\n"
@@ -66,6 +66,9 @@ msgstr "ወደ ኋላ / ወደ ፊት (ታሪክ)"
 
 msgid "Bible"
 msgstr "መጽሐፍ ቅዱስ"
+
+msgid "Bible Amharic"
+msgstr "መጽሐፍ ቅዱስ አማርኛ (Bible Amharic)"
 
 msgid "Bible Amharic Update"
 msgstr "የbible-amharic ዝማኔ"
@@ -306,6 +309,9 @@ msgstr "ብሉይ ኪዳን"
 
 msgid "Open"
 msgstr "ክፈት"
+
+msgid "Open Bible Amharic window"
+msgstr "የመጽሐፍ ቅዱስ አማርኛ (Bible Amharic) መስኮት ክፈት"
 
 msgid "Open in current tab"
 msgstr "በአሁኑ ትር ክፈት"

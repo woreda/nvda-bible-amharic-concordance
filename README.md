@@ -3,7 +3,7 @@
 An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studying the Holy Scriptures in **Amharic** and **English (KJV)**, bundled with an offline **Strong's Exhaustive Concordance** (Hebrew & Greek), a clean **Analytical Concordance Index** (built on Robert Young's analytical method: subdividing each English KJV word into every distinct Hebrew/Greek root behind it), **Bookmarks & Notes**, **Dual-Language Verse Peek**, and **Amharic Book Names & Go-To Abbreviations**.
 
 **Add-on Name:** `bible-amharic`  
-**Version:** `2026.12.26`  
+**Version:** `2026.12.27`  
 **Minimum NVDA Version:** `2024.1.0` | **Last Tested:** `2026.1`  
 **Repository:** [woreda/nvda-bible-amharic-concordance](https://github.com/woreda/nvda-bible-amharic-concordance)
 
@@ -15,9 +15,9 @@ An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studyin
 
 ## Download & Installation
 
-1. Download **`bible-amharic-2026.12.26.nvda-addon`** from the [Releases](https://github.com/woreda/nvda-bible-amharic-concordance/releases/latest) page.
+1. Download **`bible-amharic-2026.12.27.nvda-addon`** from the [Releases](https://github.com/woreda/nvda-bible-amharic-concordance/releases/latest) page.
 2. Open the `.nvda-addon` file to install it in NVDA, then restart NVDA.
-3. Press **`NVDA+X`** to open the Bible window.
+3. Press **`NVDA+Z`** (or open **NVDA Menu → Tools → Bible Amharic**) to launch the Bible window. You can also customize the shortcut in **NVDA Menu → Preferences → Input Gestures → Tools**.
 
 *(This add-on uses its own internal ID `bible-amharic`, Python module `globalPlugins/bible_amharic`, and config file `bible-amharic.json` — automatically migrating from legacy `bible.json` if present — so it won't conflict with the original `bible` add-on.)*
 
@@ -52,7 +52,7 @@ An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studyin
 
 | Action | Shortcut |
 | --- | --- |
-| Open Bible window | `NVDA+X` |
+| Open Bible Amharic window | `NVDA+Z` (or NVDA Menu → Tools → Bible Amharic) |
 | Strong's & Analytical Concordance (current verse) | `Ctrl+Shift+S` |
 | Search Concordance | `Ctrl+Shift+Y` |
 | Speak current verse in the other language | `Ctrl+D` |
@@ -75,6 +75,14 @@ An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studyin
 | Font size up / down | `Ctrl++` / `Ctrl+-` |
 | Help / Close | `F1` / `Esc` or `Alt+F4` |
 
+## What's New in `2026.12.27`
+
+- **Replaced `sqlite3` with NVDA-native JSON+gzip concordance backend:** NVDA 2026.1 does not bundle `sqlite3` in `library.zip` (which caused `ModuleNotFoundError: No module named 'sqlite3'`). Converted the concordance data to pure `gzip`+`json` files (`bibleData/concordance/`), reducing concordance size from 19.06 MB down to **3.78 MB** (and the entire `.nvda-addon` package to **~7.9 MB**!).
+- **Fixed plugin failing to load in clean NVDA installs (critical bug):** Removed the external `requests` dependency from `settings.py` and `update_manager.py` and replaced it with Python's built-in `urllib.request` so the add-on loads cleanly on NVDA 2024.1–2026.1 without any missing module error.
+- **Changed default hotkey to `NVDA+Z`** (avoiding conflict with NVDA's `NVDA+X` shortcut).
+- **Moved shortcut into NVDA's `Tools` category in Input Gestures** as **Open Bible Amharic window** (searchable by `bible` or `amharic`).
+- **Added `Bible Amharic` launcher to NVDA's Tools menu** (`NVDA Menu → Tools → Bible Amharic`).
+
 ## What's New in `2026.12.26`
 
 - **Replaced Young's Literal Translation (YLT) with a true Analytical Concordance Index (Young's method):** Removed YLT from `concordance.db` (reducing size from 22.21 MB to **19.06 MB**!) and added `analytical_map` with **38,938 English word → distinct Hebrew/Greek root mappings** (e.g. `love` → `G26 ἀγάπη x85`, `H157 אָהַב x74`, `G25 ἀγαπάω x72`, `H160 אַהֲבָה x32`, `G5368 φιλέω x10`).
@@ -92,7 +100,7 @@ An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studyin
 ## What Was Improved in `2026.12.25`
 
 - **Amharic Bible Verse Audit & Repair:** Audited all 31,102 verses against KJV; repaired **734 missing, blank, or shifted verses** (719 from [`biniama/ethiopic-bible-data`](https://github.com/biniama/ethiopic-bible-data) and 15 from [`wordproject.org`](https://www.wordproject.org/bibles/am/)), bringing non-empty verses from `30,362` to **`31,085 / 31,102`** (`0` missing keys; remaining 17 blank entries correspond to standard Hebrew/Amharic versification differences already present in adjacent verses/chapters).
-- **Offline Concordance Database (`concordance.db`, 19.06 MB):**
+- **Offline Concordance Data (`bibleData/concordance/`, 3.78 MB compressed JSON+gzip — zero external dependencies):**
   - 8,674 Hebrew/Aramaic + 5,523 Greek Strong's entries
   - 31,102 Strong's-tagged KJV verses
   - 38,938 analytical `(English word → distinct Hebrew/Greek root)` mappings

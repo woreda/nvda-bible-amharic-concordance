@@ -1,4 +1,4 @@
-# bible-amharic (Amharic & English) — Version 2026.12.26
+# bible-amharic (Amharic & English) — Version 2026.12.27
 
 An NVDA add-on (`bible-amharic`) for accessible study of the Holy Scriptures in **Amharic** and **English (KJV)**, with built-in offline **Strong's Exhaustive Concordance** (Hebrew & Greek), a clean **Analytical Concordance Index** (Young's method: English words subdivided by distinct Hebrew/Greek roots), **Bookmarks & Notes**, **Dual-Language Verse Peek**, and **Amharic Book Names & Abbreviations**.
 
@@ -14,7 +14,7 @@ An NVDA add-on (`bible-amharic`) for accessible study of the Holy Scriptures in 
 
 ### Concordance Data Sources & Licenses
 
-All concordance data is bundled locally in `globalPlugins/bible_amharic/bibleData/concordance.db` for 100% offline use:
+All concordance data is bundled locally in `globalPlugins/bible_amharic/bibleData/concordance/` (pure compressed JSON, zero external dependencies) for 100% offline use:
 
 - **Strong's Hebrew & Greek Dictionaries (8,674 Hebrew/Aramaic + 5,523 Greek entries):** [Open Scriptures Strong's](https://github.com/openscriptures/strongs) (James Strong 1890/1894, Public Domain; CC-BY-SA).
 - **Strong's-tagged King James Version (31,102 verses):** [mattatanner/kjv_strongs](https://github.com/mattatanner/kjv_strongs) (Public Domain 1769 KJV text).
@@ -26,7 +26,7 @@ All concordance data is bundled locally in `globalPlugins/bible_amharic/bibleDat
 
 ## Main Window Hotkeys
 
-**Open the Bible window:** `NVDA+X`
+**Open the Bible Amharic window:** `NVDA+Z` (or **NVDA Menu → Tools → Bible Amharic**). Customizable under **Input Gestures → Tools**.
 
 **Navigation:**
 - **Switch between dropdown lists and text:** `Tab` / `Shift+Tab`
