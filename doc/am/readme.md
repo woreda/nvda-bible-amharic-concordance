@@ -1,6 +1,6 @@
-# bible-amharic (አማርኛና እንግሊዝኛ) — እትም 2026.12.27
+# ethiopic-bible (አማርኛና እንግሊዝኛ) — እትም 2026.12.28
 
-ይህ የNVDA ተጨማሪ (`bible-amharic`) ቅዱሳት መጻሕፍትን በ**አማርኛ** እና በ**እንግሊዝኛ (KJV)** በቀላሉ ለማንበብና ለማጥናት የተዘጋጀ ሲሆን፣ ከመስመር ውጭ የሚሠራ **የስትሮንግ ኮንኮርዳንስ** (ዕብራይስጥና ግሪክ)፣ በያንግ ዘዴ የተዘጋጀ **አናሊቲካል ኮንኮርዳንስ** (እያንዳንዱን የእንግሊዝኛ ቃል ወደ ዕብራይስጥ/ግሪክ ስርወ-ቃላት የሚከፍል)፣ **ዕልባቶችና ማስታወሻዎች**፣ **የሁለት ቋንቋ ፈጣን እይታ** እና **የአማርኛ መጽሐፍ ስሞችና አህጽሮተ ቃላትን** (`ዘፍ 1:1`, `መዝ 23:1`, `ዮሐ 3:16`) ያካትታል።
+ይህ የNVDA ተጨማሪ (`ethiopic-bible`) ቅዱሳት መጻሕፍትን በ**አማርኛ** እና በ**እንግሊዝኛ (KJV)** (ወደፊት **ኦሮምኛ**፣ **ትግርኛ** እና ሌሎች የአማርኛ ትርጉሞችን ለመጨመር በተዘጋጀ መልኩ) በቀላሉ ለማንበብና ለማጥናት የተዘጋጀ ሲሆን፣ ከመስመር ውጭ የሚሠራ **የስትሮንግ ኮንኮርዳንስ** (ዕብራይስጥና ግሪክ)፣ በያንግ ዘዴ የተዘጋጀ **አናሊቲካል ኮንኮርዳንስ**፣ **የአማርኛ መጽሐፍ ቅዱስ መዝገበ ቃላት** (`ሀ`–`መ`)፣ **ሙሉ የቁጥር ማሳያ**፣ **ዕልባቶችና ማስታወሻዎች**፣ **የሁለት ቋንቋ ፈጣን እይታ** እና **የአማርኛ መጽሐፍ ስሞችና አህጽሮተ ቃላትን** (`ዘፍ 1:1`, `መዝ 23:1`, `ዮሐ 3:16`) ያካትታል።
 
 **ዝቅተኛ NVDA:** `2024.1.0` | **የመጨረሻ ፍተሻ:** `2026.1`
 
@@ -14,21 +14,22 @@
 
 ### የኮንኮርዳንስ መረጃ ምንጮች
 
-ሁሉም የኮንኮርዳንስ መረጃ በ `globalPlugins/bible_amharic/bibleData/concordance/` ውስጥ ተካትቷል፦
+ሁሉም የኮንኮርዳንስ መረጃ በ `globalPlugins/ethiopic_bible/bibleData/concordance/` ውስጥ ተካትቷል፦
 
 - **የስትሮንግ የዕብራይስጥና የግሪክ መዝገበ ቃላት (8,674 + 5,523 ቃላት):** [Open Scriptures Strong's](https://github.com/openscriptures/strongs) (CC-BY-SA)።
 - **በስትሮንግ ቁጥሮች የተመዘገበ KJV (31,102 ቁጥሮች):** [mattatanner/kjv_strongs](https://github.com/mattatanner/kjv_strongs)።
 - **አናሊቲካል ኮንኮርዳንስ (በያንግ ዘዴ — 38,938 የእንግሊዝኛ ቃል → ዕብራይስጥ/ግሪክ ስርወ-ቃላት ማገናዘቢያ):** የYLT ትርጉም ተወግዶ በንጹሕ አናሊቲካል ኮንኮርዳንስ ተተክቷል።
-- **የእንግሊዝኛ–አማርኛ መዝገበ ቃላት ትርጉሞች:** [admas-net/dictionaries](https://github.com/admas-net/dictionaries) (CC0 1.0) እና [geezorg/data](https://github.com/geezorg/data) NMSU-Say (CC-BY-SA 4.0)።
+- **የአማርኛ መጽሐፍ ቅዱስ መዝገበ ቃላት (194 ቃላት፣ ሀ–መ):** [fasik1377/Amharic-Bible-Dictionary-phase1](https://github.com/fasik1377/Amharic-Bible-Dictionary-phase1) (ከመጽሐፍ ቅዱስ ማጣቀሻዎች ጋር)።
+- **የእንግሊዝኛ–አማርኛ መዝገበ ቃላት (20,837 ቃላት):** [hileamlakB/amharic-dictionary-database](https://github.com/hileamlakB/amharic-dictionary-database) (`ahun.sqlite`) እና [geezorg/data](https://github.com/geezorg/data) NMSU-Say (CC-BY-SA 4.0)።
 - **የአማርኛ መጽሐፍ ቅዱስ እርማት:** [biniama/ethiopic-bible-data](https://github.com/biniama/ethiopic-bible-data) እና [WordProject](https://www.wordproject.org/bibles/am/)።
 
 ---
 
 ## ዋና መስኮት አቋራጭ ቁልፎች
 
-- **መጽሐፍ ቅዱስን ለመክፈት:** `NVDA+Z` (ወይም **NVDA ምናሌ → Tools → Bible Amharic**፤ በInput Gestures ውስጥ በ**Tools** ምድብ ይገኛል)
+- **መጽሐፍ ቅዱስን ለመክፈት:** `NVDA+Z` (ወይም **NVDA ምናሌ → Tools → Ethiopic Bible**፤ በInput Gestures ውስጥ በ**Tools** ምድብ ይገኛል)
 - **የስትሮንግ እና አናሊቲካል ኮንኮርዳንስ:** `Ctrl+Shift+S` (በውስጡ `Alt+Left`/`Alt+Right` ለቀዳሚ/ቀጣይ ቁጥር)
-- **የኮንኮርዳንስ ፍለጋ:** `Ctrl+Shift+Y`
+- **የኮንኮርዳንስ እና የአማርኛ መጽሐፍ ቅዱስ መዝገበ ቃላት ፍለጋ (ሙሉ ቁጥር ማሳያ):** `Ctrl+Shift+Y`
 - **ቁጥሩን በሌላኛው ቋንቋ ለመስማት:** `Ctrl+D`
 - **ቁጥሩን በአማርኛና በእንግሊዝኛ ለመቅዳት:** `Ctrl+Shift+E`
 - **ዕልባት መጨመር / ማስወገድ:** `Ctrl+B`
@@ -51,7 +52,7 @@
 
 ## የሚደገፉ ቋንቋዎች እና ዝማኔ
 
-ይህ እትም (`bible-amharic`) **አማርኛ (`am`)** እና **እንግሊዝኛ (`en`)** ብቻ ይደግፋል። ራስ-ሰር የዝማኔ ፍተሻ ነቅቷል እና ከ `woreda/nvda-bible-amharic-concordance` የቅርብ ጊዜውን እትም ይፈትሻል። በተጨማሪም **እገዛ → ዝማኔዎችን ፈትሽ** ወይም **ቅንብሮች → አሁን ዝማኔዎችን ፈትሽ** መጠቀም ይችላሉ።
+ይህ እትም (`ethiopic-bible`) በአሁኑ ጊዜ **አማርኛ (`am`)** እና **እንግሊዝኛ (`en`)** የሚደግፍ ሲሆን ወደፊት ኦሮምኛ፣ ትግርኛ እና ሌሎች የአማርኛ ትርጉሞችን ለመጨመር ተዘጋጅቷል። ራስ-ሰር የዝማኔ ፍተሻ ነቅቷል እና ከ `woreda/nvda-bible-amharic-concordance` የቅርብ ጊዜውን እትም ይፈትሻል። በተጨማሪም **እገዛ → ዝማኔዎችን ፈትሽ** ወይም **ቅንብሮች → አሁን ዝማኔዎችን ፈትሽ** መጠቀም ይችላሉ።
 
 ## ፈቃድ
 

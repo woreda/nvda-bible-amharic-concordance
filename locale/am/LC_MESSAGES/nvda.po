@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: bible-amharic 2026.12.27\n"
-"POT-Creation-Date: 2026-12-26 00:00+0300\n"
-"PO-Revision-Date: 2026-12-26 00:00+0300\n"
+"Project-Id-Version: ethiopic-bible 2026.12.28\n"
+"POT-Creation-Date: 2026-12-27 00:00+0300\n"
+"PO-Revision-Date: 2026-12-27 00:00+0300\n"
 "Last-Translator: Abate Tsegaye\n"
 "Language-Team: Amharic\n"
 "Language: am\n"
@@ -46,8 +46,17 @@ msgstr "ሁሉም"
 msgid "All books"
 msgstr "ሁሉም መጻሕፍት"
 
-msgid "Amharic gloss (dictionary)"
-msgstr "የአማርኛ መዝገበ-ቃላት ትርጉም"
+msgid "Amharic"
+msgstr "አማርኛ"
+
+msgid "Amharic Bible Dictionary"
+msgstr "የአማርኛ መጽሐፍ ቅዱስ መዝገበ ቃላት"
+
+msgid "Amharic Bible Dictionary (መጽሐፍ ቅዱስ መዝገበ ቃላት)"
+msgstr "የአማርኛ መጽሐፍ ቅዱስ መዝገበ ቃላት"
+
+msgid "Amharic meaning"
+msgstr "የአማርኛ ትርጉም"
 
 msgid "Amharic only"
 msgstr "አማርኛ ብቻ"
@@ -66,12 +75,6 @@ msgstr "ወደ ኋላ / ወደ ፊት (ታሪክ)"
 
 msgid "Bible"
 msgstr "መጽሐፍ ቅዱስ"
-
-msgid "Bible Amharic"
-msgstr "መጽሐፍ ቅዱስ አማርኛ (Bible Amharic)"
-
-msgid "Bible Amharic Update"
-msgstr "የbible-amharic ዝማኔ"
 
 msgid "Book"
 msgstr "መጽሐፍ"
@@ -166,6 +169,9 @@ msgstr "ወርዷል"
 msgid "Downloading"
 msgstr "በማውረድ ላይ"
 
+msgid "English (KJV)"
+msgstr "እንግሊዝኛ (KJV)"
+
 msgid "English only"
 msgstr "እንግሊዝኛ ብቻ"
 
@@ -174,6 +180,12 @@ msgstr "ማጣቀሻ ያስገቡ፦"
 
 msgid "Error"
 msgstr "ስህተት"
+
+msgid "Ethiopic Bible"
+msgstr "ኢትዮፒክ መጽሐፍ ቅዱስ (Ethiopic Bible)"
+
+msgid "Ethiopic Bible Update"
+msgstr "የኢትዮፒክ መጽሐፍ ቅዱስ (ethiopic-bible) ዝማኔ"
 
 msgid "Export bookmarks and notes"
 msgstr "ዕልባቶችና ማስታወሻዎችን ላክ"
@@ -189,6 +201,9 @@ msgstr "በቋንቋ አጣራ፦"
 
 msgid "Font size"
 msgstr "የፊደል መጠን"
+
+msgid "Full verse text:"
+msgstr "ሙሉ የቁጥሩ ጽሑፍ፦"
 
 msgid "Go to"
 msgstr "ወደ"
@@ -310,8 +325,8 @@ msgstr "ብሉይ ኪዳን"
 msgid "Open"
 msgstr "ክፈት"
 
-msgid "Open Bible Amharic window"
-msgstr "የመጽሐፍ ቅዱስ አማርኛ (Bible Amharic) መስኮት ክፈት"
+msgid "Open Ethiopic Bible window"
+msgstr "የኢትዮፒክ መጽሐፍ ቅዱስ (Ethiopic Bible) መስኮት ክፈት"
 
 msgid "Open in current tab"
 msgstr "በአሁኑ ትር ክፈት"
@@ -354,6 +369,9 @@ msgstr "ያለፈ ትርጉም"
 
 msgid "Quick view"
 msgstr "ፈጣን እይታ"
+
+msgid "Read Entry"
+msgstr "ትርጉሙን አንብብ"
 
 msgid "Reading Plans Management"
 msgstr "የንባብ እቅዶች አስተዳደር"

@@ -23,7 +23,7 @@ class _HttpResponse:
 
 
 def _http_get(url, timeout=15, headers=None, stream=False):
-    hdrs = {"User-Agent": "nvda-bible-amharic-concordance"}
+    hdrs = {"User-Agent": "nvda-ethiopic-bible"}
     if headers:
         hdrs.update(headers)
     req = urllib.request.Request(url, headers=hdrs)
@@ -34,8 +34,11 @@ def _http_get(url, timeout=15, headers=None, stream=False):
         return _HttpResponse(e.code, b"")
 
 user_config_dir = globalVars.appArgs.configPath
-LEGACY_SETTINGS_FILE = os.path.join(user_config_dir, 'bible.json')
-settings_file = os.path.join(user_config_dir, 'bible-amharic.json')
+LEGACY_SETTINGS_FILES = (
+    os.path.join(user_config_dir, 'bible-amharic.json'),
+    os.path.join(user_config_dir, 'bible.json'),
+)
+settings_file = os.path.join(user_config_dir, 'ethiopic-bible.json')
 # This finds the directory where settings.py is located
 plugin_dir = os.path.dirname(__file__)
 
@@ -104,8 +107,11 @@ class Settings:
     def load_settings(self):
         defaults = self._default_settings()
         target = self.settings_file
-        if not os.path.exists(target) and os.path.exists(LEGACY_SETTINGS_FILE):
-            target = LEGACY_SETTINGS_FILE
+        if not os.path.exists(target):
+            for legacy_path in LEGACY_SETTINGS_FILES:
+                if os.path.exists(legacy_path):
+                    target = legacy_path
+                    break
         if os.path.exists(target):
             try:
                 with open(target, 'r', encoding='utf-8') as f:

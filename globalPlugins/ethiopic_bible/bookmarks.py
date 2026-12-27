@@ -170,7 +170,7 @@ class BookmarksDialog(wx.Dialog):
         dlg = wx.FileDialog(
             self,
             message=_("Export bookmarks and notes"),
-            defaultFile="bible-amharic-bookmarks.txt",
+            defaultFile="ethiopic-bible-bookmarks.txt",
             wildcard=_("Text files (*.txt)|*.txt"),
             style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
         )

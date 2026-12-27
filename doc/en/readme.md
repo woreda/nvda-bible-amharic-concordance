@@ -1,6 +1,6 @@
-# bible-amharic (Amharic & English) — Version 2026.12.27
+# ethiopic-bible (Amharic & English) — Version 2026.12.28
 
-An NVDA add-on (`bible-amharic`) for accessible study of the Holy Scriptures in **Amharic** and **English (KJV)**, with built-in offline **Strong's Exhaustive Concordance** (Hebrew & Greek), a clean **Analytical Concordance Index** (Young's method: English words subdivided by distinct Hebrew/Greek roots), **Bookmarks & Notes**, **Dual-Language Verse Peek**, and **Amharic Book Names & Abbreviations**.
+An NVDA add-on (`ethiopic-bible`) for accessible study of the Holy Scriptures in **Amharic** and **English (KJV)** (built with future support for Oromifa, Tigrigna, and additional Amharic versions in mind), with built-in offline **Strong's Exhaustive Concordance** (Hebrew & Greek), a clean **Analytical Concordance Index** (Young's method: English words subdivided by distinct Hebrew/Greek roots), an **Amharic Bible Dictionary** (`ሀ`–`መ`), **full-verse occurrence display**, **Bookmarks & Notes**, **Dual-Language Verse Peek**, and **Amharic Book Names & Abbreviations**.
 
 **Minimum NVDA:** `2024.1.0` | **Last Tested:** `2026.1`
 
@@ -14,19 +14,20 @@ An NVDA add-on (`bible-amharic`) for accessible study of the Holy Scriptures in 
 
 ### Concordance Data Sources & Licenses
 
-All concordance data is bundled locally in `globalPlugins/bible_amharic/bibleData/concordance/` (pure compressed JSON, zero external dependencies) for 100% offline use:
+All concordance data is bundled locally in `globalPlugins/ethiopic_bible/bibleData/concordance/` (pure compressed JSON, zero external dependencies) for 100% offline use:
 
 - **Strong's Hebrew & Greek Dictionaries (8,674 Hebrew/Aramaic + 5,523 Greek entries):** [Open Scriptures Strong's](https://github.com/openscriptures/strongs) (James Strong 1890/1894, Public Domain; CC-BY-SA).
 - **Strong's-tagged King James Version (31,102 verses):** [mattatanner/kjv_strongs](https://github.com/mattatanner/kjv_strongs) (Public Domain 1769 KJV text).
 - **Analytical Concordance Index (38,938 English word → distinct Hebrew/Greek root mappings):** Clean, verified analytical index following Robert Young's method, compiled from KJV+Strong's and Open Scriptures lexicons (replaces YLT; raw 1879 Archive.org OCR scans have heavily garbled Hebrew/Greek text unsuitable for screen readers).
-- **English–Amharic Dictionary Glosses:** [admas-net/dictionaries](https://github.com/admas-net/dictionaries) (CC0 1.0) and NMSU-Say from [geezorg/data](https://github.com/geezorg/data) (CC-BY-SA 4.0).
+- **Amharic Bible Dictionary (194 entries, Ge'ez letters `ሀ`–`መ`):** [fasik1377/Amharic-Bible-Dictionary-phase1](https://github.com/fasik1377/Amharic-Bible-Dictionary-phase1) (theological definitions with Scripture references).
+- **English–Amharic Lexicon (20,837 entries):** [hileamlakB/amharic-dictionary-database](https://github.com/hileamlakB/amharic-dictionary-database) (`ahun.sqlite`, clean primary lexicon) with NMSU-Say gap-fill from [geezorg/data](https://github.com/geezorg/data) (CC-BY-SA 4.0).
 - **Amharic Bible Verse Repairs:** [biniama/ethiopic-bible-data](https://github.com/biniama/ethiopic-bible-data) and [WordProject Amharic Bible](https://www.wordproject.org/bibles/am/).
 
 ---
 
 ## Main Window Hotkeys
 
-**Open the Bible Amharic window:** `NVDA+Z` (or **NVDA Menu → Tools → Bible Amharic**). Customizable under **Input Gestures → Tools**.
+**Open the Ethiopic Bible window:** `NVDA+Z` (or **NVDA Menu → Tools → Ethiopic Bible**). Customizable under **Input Gestures → Tools**.
 
 **Navigation:**
 - **Switch between dropdown lists and text:** `Tab` / `Shift+Tab`
@@ -58,7 +59,7 @@ All concordance data is bundled locally in `globalPlugins/bible_amharic/bibleDat
 - **Increase / decrease font size:** `Ctrl++` / `Ctrl+-`
 - **Search in Bible / on page:** `Ctrl+F` / `Ctrl+Shift+F` (`F3` / `Shift+F3`)
 - **Reading plans:** `Ctrl+R`
-- **Check for updates:** **Help → Check for updates** or **Settings → Bible → Check for updates now**
+- **Check for updates:** **Help → Check for updates** or **Settings → Ethiopic Bible → Check for updates now**
 - **Help / Close:** `F1` / `Esc` or `Alt+F4`
 
 ---
@@ -67,7 +68,7 @@ All concordance data is bundled locally in `globalPlugins/bible_amharic/bibleDat
 
 - **Display language selector:** *Both (English & Amharic)*, *English only*, or *Amharic only*.
 - **Previous / Next Verse:** `Alt+Left` / `Alt+Right` (steps across chapters too).
-- **Strong's word selector + "Show all verses":** List up to 500 verses where the root occurs (`Enter` to open, `Ctrl+Enter` for new tab).
+- **Strong's word selector + "Show all verses":** List up to 500 verses where the root occurs with the **full, untruncated verse text** (Amharic and English KJV) plus a dedicated reading box (`Enter` to open, `Ctrl+Enter` for new tab).
 - **Copy Verse (AM+EN):** Copies Amharic + English (KJV) for the current verse.
 - **Copy All:** `Ctrl+Shift+C`
 - **Search Concordance:** `Ctrl+Shift+Y`
@@ -77,7 +78,7 @@ All concordance data is bundled locally in `globalPlugins/bible_amharic/bibleDat
 
 ## Supported Languages & Updates
 
-This edition (`bible-amharic`) supports **Amharic** (`am`) and **English** (`en`) only. Automatic update checking is **enabled by default** and checks the latest GitHub Release at `woreda/nvda-bible-amharic-concordance`.
+This edition (`ethiopic-bible`) currently supports **Amharic** (`am`) and **English** (`en`), with plans to add **Oromifa**, **Tigrigna**, and additional Amharic versions in the future. Automatic update checking is **enabled by default** and checks the latest GitHub Release at `woreda/nvda-bible-amharic-concordance`.
 
 ## License
 

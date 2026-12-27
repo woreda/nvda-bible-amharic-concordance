@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" type="text/css" href="../style.css" media="screen">
-<title>bible-amharic 2026.12.27</title>
+<title>ethiopic-bible 2026.12.28</title>
 </head>
 <body>
-<h1>bible-amharic (Amharic &amp; English) — Version 2026.12.27</h1>
-<p>An NVDA add-on (<code>bible-amharic</code>) for accessible study of the Holy Scriptures in <strong>Amharic</strong> and <strong>English (KJV)</strong>, with built-in offline <strong>Strong&#x27;s Exhaustive Concordance</strong> (Hebrew &amp; Greek), a clean <strong>Analytical Concordance Index</strong> (Young&#x27;s method: English words subdivided by distinct Hebrew/Greek roots), <strong>Bookmarks &amp; Notes</strong>, <strong>Dual-Language Verse Peek</strong>, and <strong>Amharic Book Names &amp; Abbreviations</strong>.</p>
+<h1>ethiopic-bible (Amharic &amp; English) — Version 2026.12.28</h1>
+<p>An NVDA add-on (<code>ethiopic-bible</code>) for accessible study of the Holy Scriptures in <strong>Amharic</strong> and <strong>English (KJV)</strong> (built with future support for Oromifa, Tigrigna, and additional Amharic versions in mind), with built-in offline <strong>Strong&#x27;s Exhaustive Concordance</strong> (Hebrew &amp; Greek), a clean <strong>Analytical Concordance Index</strong> (Young&#x27;s method: English words subdivided by distinct Hebrew/Greek roots), an <strong>Amharic Bible Dictionary</strong> (<code>ሀ</code>–<code>መ</code>), <strong>full-verse occurrence display</strong>, <strong>Bookmarks &amp; Notes</strong>, <strong>Dual-Language Verse Peek</strong>, and <strong>Amharic Book Names &amp; Abbreviations</strong>.</p>
 <p><strong>Minimum NVDA:</strong> <code>2024.1.0</code> | <strong>Last Tested:</strong> <code>2026.1</code></p>
 <h2>Credits &amp; Attribution</h2>
 <ul>
@@ -21,17 +21,18 @@
 <li><strong>This Edition&#x27;s Repository:</strong> <a href="https://github.com/woreda/nvda-bible-amharic-concordance">GitHub — woreda/nvda-bible-amharic-concordance</a></li>
 </ul>
 <h3>Concordance Data Sources &amp; Licenses</h3>
-<p>All concordance data is bundled locally in <code>globalPlugins/bible_amharic/bibleData/concordance/</code> (pure compressed JSON, zero external dependencies) for 100% offline use:</p>
+<p>All concordance data is bundled locally in <code>globalPlugins/ethiopic_bible/bibleData/concordance/</code> (pure compressed JSON, zero external dependencies) for 100% offline use:</p>
 <ul>
 <li><strong>Strong&#x27;s Hebrew &amp; Greek Dictionaries (8,674 Hebrew/Aramaic + 5,523 Greek entries):</strong> <a href="https://github.com/openscriptures/strongs">Open Scriptures Strong&#x27;s</a> (James Strong 1890/1894, Public Domain; CC-BY-SA).</li>
 <li><strong>Strong&#x27;s-tagged King James Version (31,102 verses):</strong> <a href="https://github.com/mattatanner/kjv_strongs">mattatanner/kjv_strongs</a> (Public Domain 1769 KJV text).</li>
 <li><strong>Analytical Concordance Index (38,938 English word → distinct Hebrew/Greek root mappings):</strong> Clean, verified analytical index following Robert Young&#x27;s method, compiled from KJV+Strong&#x27;s and Open Scriptures lexicons (replaces YLT; raw 1879 Archive.org OCR scans have heavily garbled Hebrew/Greek text unsuitable for screen readers).</li>
-<li><strong>English–Amharic Dictionary Glosses:</strong> <a href="https://github.com/admas-net/dictionaries">admas-net/dictionaries</a> (CC0 1.0) and NMSU-Say from <a href="https://github.com/geezorg/data">geezorg/data</a> (CC-BY-SA 4.0).</li>
+<li><strong>Amharic Bible Dictionary (194 entries, Ge&#x27;ez letters <code>ሀ</code>–<code>መ</code>):</strong> <a href="https://github.com/fasik1377/Amharic-Bible-Dictionary-phase1">fasik1377/Amharic-Bible-Dictionary-phase1</a> (theological definitions with Scripture references).</li>
+<li><strong>English–Amharic Lexicon (20,837 entries):</strong> <a href="https://github.com/hileamlakB/amharic-dictionary-database">hileamlakB/amharic-dictionary-database</a> (<code>ahun.sqlite</code>, clean primary lexicon) with NMSU-Say gap-fill from <a href="https://github.com/geezorg/data">geezorg/data</a> (CC-BY-SA 4.0).</li>
 <li><strong>Amharic Bible Verse Repairs:</strong> <a href="https://github.com/biniama/ethiopic-bible-data">biniama/ethiopic-bible-data</a> and <a href="https://www.wordproject.org/bibles/am/">WordProject Amharic Bible</a>.</li>
 </ul>
 <hr />
 <h2>Main Window Hotkeys</h2>
-<p><strong>Open the Bible Amharic window:</strong> <code>NVDA+Z</code> (or <strong>NVDA Menu → Tools → Bible Amharic</strong>). Customizable under <strong>Input Gestures → Tools</strong>.</p>
+<p><strong>Open the Ethiopic Bible window:</strong> <code>NVDA+Z</code> (or <strong>NVDA Menu → Tools → Ethiopic Bible</strong>). Customizable under <strong>Input Gestures → Tools</strong>.</p>
 <p><strong>Navigation:</strong></p>
 <ul>
 <li><strong>Switch between dropdown lists and text:</strong> <code>Tab</code> / <code>Shift+Tab</code></li>
@@ -66,7 +67,7 @@
 <li><strong>Increase / decrease font size:</strong> <code>Ctrl++</code> / <code>Ctrl+-</code></li>
 <li><strong>Search in Bible / on page:</strong> <code>Ctrl+F</code> / <code>Ctrl+Shift+F</code> (<code>F3</code> / <code>Shift+F3</code>)</li>
 <li><strong>Reading plans:</strong> <code>Ctrl+R</code></li>
-<li><strong>Check for updates:</strong> <strong>Help → Check for updates</strong> or <strong>Settings → Bible → Check for updates now</strong></li>
+<li><strong>Check for updates:</strong> <strong>Help → Check for updates</strong> or <strong>Settings → Ethiopic Bible → Check for updates now</strong></li>
 <li><strong>Help / Close:</strong> <code>F1</code> / <code>Esc</code> or <code>Alt+F4</code></li>
 </ul>
 <hr />
@@ -74,7 +75,7 @@
 <ul>
 <li><strong>Display language selector:</strong> <em>Both (English &amp; Amharic)</em>, <em>English only</em>, or <em>Amharic only</em>.</li>
 <li><strong>Previous / Next Verse:</strong> <code>Alt+Left</code> / <code>Alt+Right</code> (steps across chapters too).</li>
-<li><strong>Strong&#x27;s word selector + &quot;Show all verses&quot;:</strong> List up to 500 verses where the root occurs (<code>Enter</code> to open, <code>Ctrl+Enter</code> for new tab).</li>
+<li><strong>Strong&#x27;s word selector + &quot;Show all verses&quot;:</strong> List up to 500 verses where the root occurs with the <strong>full, untruncated verse text</strong> (Amharic and English KJV) plus a dedicated reading box (<code>Enter</code> to open, <code>Ctrl+Enter</code> for new tab).</li>
 <li><strong>Copy Verse (AM+EN):</strong> Copies Amharic + English (KJV) for the current verse.</li>
 <li><strong>Copy All:</strong> <code>Ctrl+Shift+C</code></li>
 <li><strong>Search Concordance:</strong> <code>Ctrl+Shift+Y</code></li>
@@ -82,7 +83,7 @@
 </ul>
 <hr />
 <h2>Supported Languages &amp; Updates</h2>
-<p>This edition (<code>bible-amharic</code>) supports <strong>Amharic</strong> (<code>am</code>) and <strong>English</strong> (<code>en</code>) only. Automatic update checking is <strong>enabled by default</strong> and checks the latest GitHub Release at <code>woreda/nvda-bible-amharic-concordance</code>.</p>
+<p>This edition (<code>ethiopic-bible</code>) currently supports <strong>Amharic</strong> (<code>am</code>) and <strong>English</strong> (<code>en</code>), with plans to add <strong>Oromifa</strong>, <strong>Tigrigna</strong>, and additional Amharic versions in the future. Automatic update checking is <strong>enabled by default</strong> and checks the latest GitHub Release at <code>woreda/nvda-bible-amharic-concordance</code>.</p>
 <h2>License</h2>
 <p>Distributed under the <strong><a href="https://www.gnu.org/licenses/gpl-2.0.html">GPL 2</a></strong> license. Bundled concordance data retains its respective open-source/public-domain licenses listed above.</p>
 </body>

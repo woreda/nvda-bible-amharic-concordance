@@ -28,7 +28,7 @@ def _parse_version(version_str):
 LATEST_RELEASE_URL = "https://api.github.com/repos/woreda/nvda-bible-amharic-concordance/releases/latest"
 GITHUB_HEADERS = {
     "Accept": "application/vnd.github+json",
-    "User-Agent": "nvda-bible-amharic-concordance",
+    "User-Agent": "nvda-ethiopic-bible",
 }
 
 
@@ -75,7 +75,7 @@ class UpdateManager:
             elif not is_start:
                 wx.CallAfter(gui.messageBox,
                             _("No updates available"),
-                            _("Bible Amharic Update"), wx.OK | wx.ICON_INFORMATION)
+                            _("Ethiopic Bible Update"), wx.OK | wx.ICON_INFORMATION)
         except (urllib.error.URLError, urllib.error.HTTPError, OSError, ValueError, KeyError) as e:
             if not is_start:
                 wx.CallAfter(gui.messageBox,
@@ -108,7 +108,7 @@ class UpdateManager:
         stop_beep = threading.Event()
         beep_thread = threading.Thread(target=self.play_beep_loop, args=(stop_beep,), daemon=True)
         beep_thread.start()
-        temp_path = os.path.join(globalVars.appArgs.configPath, "bible_amharic_update.nvda-addon")
+        temp_path = os.path.join(globalVars.appArgs.configPath, "ethiopic_bible_update.nvda-addon")
         try:
             req = urllib.request.Request(
                 download_url,
@@ -149,7 +149,7 @@ class UpdateManager:
 
 class UpdateDialog(wx.Dialog):
     def __init__(self, parent, version, download_url, update_manager, release_notes=None):
-        title = _("Bible update")
+        title = _("Ethiopic Bible Update")
         super().__init__(parent, title=title, size=(500, 400))
         self.version = version
         self.download_url = download_url

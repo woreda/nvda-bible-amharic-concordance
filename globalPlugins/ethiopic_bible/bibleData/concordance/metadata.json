@@ -1,0 +1,17 @@
+{
+  "strongs_source": "Open Scriptures Strong's Hebrew & Greek Dictionaries (James Strong 1890/1894, Public Domain; CC-BY-SA)",
+  "strongs_url": "https://github.com/openscriptures/strongs",
+  "kjv_strongs_source": "Authorized King James Version (1769) tagged with Strong's numbers (mattatanner/kjv_strongs, Public Domain text)",
+  "kjv_strongs_url": "https://github.com/mattatanner/kjv_strongs",
+  "analytical_source": "Analytical Concordance Index (Young's method: English KJV word subdivided by distinct Hebrew/Greek original roots), compiled cleanly from KJV+Strong's and Open Scriptures lexicons.",
+  "amharic_bible_dict_source": "Amharic Bible Dictionary (fasik1377/Amharic-Bible-Dictionary-phase1, theological definitions with Scripture references, Ge'ez letters ሀ–መ)",
+  "amharic_bible_dict_url": "https://github.com/fasik1377/Amharic-Bible-Dictionary-phase1",
+  "en_am_source": "English-Amharic Dictionary (hileamlakB/amharic-dictionary-database — ahun.sqlite, 11,621 clean entries) with NMSU-Say gap-fill (geezorg/data, CC-BY-SA 4.0)",
+  "en_am_url": "https://github.com/hileamlakB/amharic-dictionary-database",
+  "hebrew_count": "8674",
+  "greek_count": "5523",
+  "verse_count": "31102",
+  "analytical_pairs": "38938",
+  "amharic_bible_dict_count": "194",
+  "dict_count": "20837"
+}

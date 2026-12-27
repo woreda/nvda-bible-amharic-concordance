@@ -32,7 +32,7 @@ def play_sound(sound_file):
         winsound.PlaySound(sound_path, winsound.SND_FILENAME | winsound.SND_ASYNC)
 
 class BibleSettingsPanel(SettingsPanel):
-    title = _("Bible")
+    title = _("Ethiopic Bible")
     settings = None
 
     def __init__(self, parent):
@@ -731,8 +731,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             if tools_menu is not None:
                 self._tools_menu_item = tools_menu.Append(
                     wx.ID_ANY,
-                    _("Bible Amharic"),
-                    _("Open Bible Amharic window"),
+                    _("Ethiopic Bible"),
+                    _("Open Ethiopic Bible window"),
                 )
                 gui.mainFrame.sysTrayIcon.Bind(
                     wx.EVT_MENU,
@@ -795,7 +795,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 self._bible_frame = None
 
         threading.Thread(target=play_sound, args=("startup.wav",)).start()
-        self._bible_frame = BibleFrame(None, title=_("Bible"), settings=Settings(), update_manager=self.update_manager)
+        self._bible_frame = BibleFrame(None, title=_("Ethiopic Bible"), settings=Settings(), update_manager=self.update_manager)
         self._bible_frame.Bind(wx.EVT_CLOSE, self.on_bible_frame_close)
         self._bible_frame.Show()
         self._bible_frame.Raise()
@@ -824,7 +824,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             wx.CallAfter(
                 gui.messageBox,
                 message,
-                _("Bible"),
+                _("Ethiopic Bible"),
                 wx.OK | wx.ICON_INFORMATION
             )
             self.open_settings_dialog()
@@ -837,7 +837,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 self.openBibleWindow()
 
     @scriptHandler.script(
-        description=_("Open Bible Amharic window"),
+        description=_("Open Ethiopic Bible window"),
         category=globalCommands.SCRCAT_TOOLS,
         gesture="kb:NVDA+z"
     )

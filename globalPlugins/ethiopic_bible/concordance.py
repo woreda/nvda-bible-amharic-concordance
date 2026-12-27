@@ -36,6 +36,8 @@ class ConcordanceDB:
                 inst._occurrences = {}
                 inst._analytical = {}
                 inst._en_am = {}
+                inst._bible_dict_am = {}
+                inst._bible_dict_index = {}
                 inst._metadata = {}
                 cls._instance = inst
             return cls._instance
@@ -101,6 +103,21 @@ class ConcordanceDB:
             else:
                 en_am = {}
 
+            bible_dict_path = os.path.join(self.data_dir, "bible_dict_am.json.gz")
+            if os.path.isfile(bible_dict_path):
+                with gzip.open(bible_dict_path, "rt", encoding="utf-8") as f:
+                    bible_dict_am = json.load(f)
+            else:
+                bible_dict_am = {}
+
+            bible_dict_index = {}
+            for term in bible_dict_am:
+                base = re.sub(r"\s*\([^)]*\)", "", term).strip()
+                for part in re.split(r"[፣,]+", base):
+                    key = part.strip()
+                    if len(key) >= 2 and key not in bible_dict_index:
+                        bible_dict_index[key] = term
+
             meta_path = os.path.join(self.data_dir, "metadata.json")
             if os.path.isfile(meta_path):
                 with open(meta_path, "r", encoding="utf-8") as f:
@@ -115,6 +132,8 @@ class ConcordanceDB:
             self._occurrences = occurrences
             self._analytical = analytical
             self._en_am = en_am
+            self._bible_dict_am = bible_dict_am
+            self._bible_dict_index = bible_dict_index
             self._metadata = metadata
             self._loaded = True
             return True
@@ -250,13 +269,54 @@ class ConcordanceDB:
         results.sort(key=lambda r: r["pair_count"], reverse=True)
         return results[: int(limit)]
 
+    def get_bible_dict_matches(self, am_text, max_matches=3):
+        """Return matching Amharic Bible Dictionary (term, definition) pairs for tokens in am_text."""
+        if not self._ensure_loaded() or not am_text or not self._bible_dict_am:
+            return []
+        seen = set()
+        matches = []
+        # Extract candidate Amharic words/tokens (length >= 2)
+        tokens = re.split(r"[\s፣፤,;:()（）/]+", am_text)
+        for tok in tokens:
+            t = tok.strip()
+            if len(t) < 2:
+                continue
+            canonical = self._bible_dict_index.get(t)
+            if canonical and canonical not in seen:
+                seen.add(canonical)
+                matches.append((canonical, self._bible_dict_am[canonical]))
+                if len(matches) >= max_matches:
+                    break
+        return matches
+
+    def search_bible_dict_am(self, query, limit=150):
+        """Search the bundled Amharic Bible Dictionary (headwords first, then definitions)."""
+        if not self._ensure_loaded() or not self._bible_dict_am:
+            return []
+        q = (query or "").strip()
+        if not q:
+            return [
+                {"term": term, "definition": defn}
+                for term, defn in sorted(self._bible_dict_am.items())[: int(limit)]
+            ]
+        head_hits = []
+        body_hits = []
+        for term, defn in self._bible_dict_am.items():
+            if q == term:
+                head_hits.insert(0, {"term": term, "definition": defn})
+            elif q in term:
+                head_hits.append({"term": term, "definition": defn})
+            elif q in defn:
+                body_hits.append({"term": term, "definition": defn})
+        return (head_hits + body_hits)[: int(limit)]
+
     def get_metadata(self):
         if not self._ensure_loaded():
             return {}
         return dict(self._metadata)
 
 
-def format_strongs_entry(entry, lang_mode="both"):
+def format_strongs_entry(entry, lang_mode="both", bible_dict_matches=None):
     """Format a single Strong's lexicon entry for readable screen-reader output."""
     sid = entry["id"]
     orig_lang = _("Hebrew/Aramaic") if entry["lang"] == "H" else _("Greek")
@@ -274,12 +334,16 @@ def format_strongs_entry(entry, lang_mode="both"):
 
     am_gloss = (entry.get("amharic_gloss") or "").strip()
     if lang_mode in ("both", "am"):
-        am_gloss_label = _("Amharic gloss (dictionary)")
+        am_label = _("Amharic meaning")
         if am_gloss:
-            lines.append(f"  {am_gloss_label}: {am_gloss}")
+            lines.append(f"  {am_label}: {am_gloss}")
         else:
             not_avail = _("Not available")
-            lines.append(f"  {am_gloss_label}: {not_avail}")
+            lines.append(f"  {am_label}: {not_avail}")
+        if bible_dict_matches:
+            dict_label = _("Amharic Bible Dictionary")
+            for term, defn in bible_dict_matches:
+                lines.append(f"  {dict_label} ({term}): {defn}")
 
     if lang_mode in ("both", "en"):
         if entry.get("strongs_def"):
@@ -292,7 +356,7 @@ def format_strongs_entry(entry, lang_mode="both"):
             deriv_label = _("Derivation")
             lines.append(f"  {deriv_label}: {entry['derivation']}")
     elif lang_mode == "am" and not am_gloss and entry.get("strongs_def"):
-        # Provide English fallback when Amharic gloss is unavailable so user still gets meaning
+        # Provide English fallback when Amharic meaning is unavailable so user still gets meaning
         fallback_label = _("Meaning (English fallback)")
         lines.append(f"  {fallback_label}: {entry['strongs_def']}")
 
@@ -317,15 +381,17 @@ class OccurrencesDialog(wx.Dialog):
         self.db = db
         self.entry = entry
         self.occurrences = []
+        self._occ_details = []
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
 
+        bd_matches = db.get_bible_dict_matches(entry.get("amharic_gloss") or "")
         summary = wx.TextCtrl(
             panel,
-            value=format_strongs_entry(entry, lang_mode="both"),
+            value=format_strongs_entry(entry, lang_mode="both", bible_dict_matches=bd_matches),
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2,
-            size=(-1, 120),
+            size=(-1, 130),
         )
         sizer.Add(summary, 0, wx.EXPAND | wx.ALL, 8)
 
@@ -337,8 +403,18 @@ class OccurrencesDialog(wx.Dialog):
         )
         sizer.Add(hint, 0, wx.LEFT | wx.RIGHT, 8)
 
-        self.results_list = wx.ListBox(panel, style=wx.LB_SINGLE)
+        self.results_list = wx.ListBox(panel, style=wx.LB_SINGLE | wx.LB_HSCROLL)
         sizer.Add(self.results_list, 1, wx.EXPAND | wx.ALL, 8)
+
+        verse_lbl = wx.StaticText(panel, label=_("Full verse text:"))
+        sizer.Add(verse_lbl, 0, wx.LEFT | wx.RIGHT, 8)
+
+        self.verse_detail = wx.TextCtrl(
+            panel,
+            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2,
+            size=(-1, 120),
+        )
+        sizer.Add(self.verse_detail, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
         open_btn = wx.Button(panel, label=_("Open in current tab"))
@@ -350,11 +426,12 @@ class OccurrencesDialog(wx.Dialog):
         sizer.Add(btn_sizer, 0, wx.ALIGN_CENTER | wx.BOTTOM, 8)
 
         panel.SetSizer(sizer)
-        self._apply_font(summary, self.results_list)
+        self._apply_font(summary, self.results_list, self.verse_detail)
 
         open_btn.Bind(wx.EVT_BUTTON, lambda e: self._open_selected(new_tab=False))
         new_tab_btn.Bind(wx.EVT_BUTTON, lambda e: self._open_selected(new_tab=True))
         close_btn.Bind(wx.EVT_BUTTON, lambda e: self.Close())
+        self.results_list.Bind(wx.EVT_LISTBOX, self._on_select)
         self.results_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda e: self._open_selected(new_tab=False))
         self.results_list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
         self.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
@@ -372,17 +449,41 @@ class OccurrencesDialog(wx.Dialog):
     def _load_occurrences(self):
         self.occurrences = self.db.get_occurrences(self.entry["id"], limit=500)
         items = []
+        details = []
         for book_idx, ch, vs in self.occurrences:
             book_name = self.bible_frame.get_book_display_name(book_idx)
-            am_text = self.bible_frame.settings.get_translation_verse("Amharic", book_idx, ch, vs)
-            en_text = self.bible_frame.settings.get_translation_verse("English", book_idx, ch, vs)
-            snippet = (en_text or am_text or "").strip()
-            if len(snippet) > 90:
-                snippet = snippet[:87] + "..."
-            items.append(f"{book_name} {ch}:{vs} - {snippet}")
+            am_text = (self.bible_frame.settings.get_translation_verse("Amharic", book_idx, ch, vs) or "").strip()
+            en_text = (self.bible_frame.settings.get_translation_verse("English", book_idx, ch, vs) or "").strip()
+            # Display the full verse (never truncated)
+            parts = []
+            if am_text:
+                parts.append(am_text)
+            if en_text:
+                parts.append(en_text)
+            full_line = " | ".join(parts)
+            items.append(f"{book_name} {ch}:{vs} - {full_line}")
+
+            detail_lines = [f"{book_name} {ch}:{vs}"]
+            if am_text:
+                detail_lines.append(f"{_('Amharic')}: {am_text}")
+            if en_text:
+                detail_lines.append(f"{_('English (KJV)')}: {en_text}")
+            details.append("\n".join(detail_lines))
+        self._occ_details = details
         self.results_list.SetItems(items)
         if items:
             self.results_list.SetSelection(0)
+            self._on_select(None)
+        else:
+            self.verse_detail.SetValue("")
+
+    def _on_select(self, event):
+        idx = self.results_list.GetSelection()
+        if idx == wx.NOT_FOUND or idx >= len(self._occ_details):
+            self.verse_detail.SetValue("")
+            return
+        self.verse_detail.SetValue(self._occ_details[idx])
+        self.verse_detail.SetInsertionPoint(0)
 
     def _open_selected(self, new_tab=False):
         idx = self.results_list.GetSelection()
@@ -575,15 +676,16 @@ class ConcordanceDialog(wx.Dialog):
         entries = self.verse_data.get("entries", [])
         if entries:
             for e in entries:
-                lines.append(format_strongs_entry(e, lang_mode=self.lang_mode))
+                bd_matches = self.db.get_bible_dict_matches(e.get("amharic_gloss") or "")
+                lines.append(format_strongs_entry(e, lang_mode=self.lang_mode, bible_dict_matches=bd_matches))
                 lines.append("")
         else:
             lines.append(_("No Strong's numbers tagged for this verse."))
 
         lines.append("-" * 60)
         lines.append(
-            _("Note: Amharic word glosses are matched from open-source English-Amharic dictionaries "
-              "(CC0 / CC-BY-SA) alongside the authoritative Amharic Bible verse above.")
+            _("Note: Amharic word meanings combine the Amharic Bible Dictionary (fasik1377, Ge'ez letters ሀ–መ) "
+              "with the open-source English–Amharic lexicon (ahun.sqlite & NMSU-Say) alongside the authoritative Amharic Bible verse above.")
         )
 
         self.text_display.SetValue("\n".join(lines))
@@ -666,7 +768,11 @@ class ConcordanceDialog(wx.Dialog):
             "",
             f"- {meta.get('analytical_source', '')}",
             "",
+            f"- {meta.get('amharic_bible_dict_source', '')}",
+            f"  {meta.get('amharic_bible_dict_url', '')}",
+            "",
             f"- {meta.get('en_am_source', '')}",
+            f"  {meta.get('en_am_url', '')}",
         ]
         wx.MessageBox(
             "\n".join(msg_lines),
@@ -751,6 +857,7 @@ class ConcordanceSearchDialog(wx.Dialog):
                 _("Strong's Hebrew & Greek Lexicon"),
                 _("Strong's Hebrew only (H)"),
                 _("Strong's Greek only (G)"),
+                _("Amharic Bible Dictionary (መጽሐፍ ቅዱስ መዝገበ ቃላት)"),
             ],
         )
         self.scope_choice.SetSelection(0)
@@ -758,7 +865,7 @@ class ConcordanceSearchDialog(wx.Dialog):
         row2.Add(self.scope_choice, 0)
         main_sizer.Add(row2, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
-        self.results_list = wx.ListBox(panel, style=wx.LB_SINGLE)
+        self.results_list = wx.ListBox(panel, style=wx.LB_SINGLE | wx.LB_HSCROLL)
         main_sizer.Add(self.results_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self.detail_text = wx.TextCtrl(
@@ -806,17 +913,32 @@ class ConcordanceSearchDialog(wx.Dialog):
             return
 
         sel = self.scope_choice.GetSelection()
-        if sel == 0 and not re.match(r"^[HG]\d+$", query.upper()) and not any("\u1200" <= c <= "\u137f" for c in query):
+        if sel == 4:
+            self.mode = "bible_dict"
+            self.action_btn.SetLabel(_("Read Entry"))
+            self.results = self.db.search_bible_dict_am(query, limit=150)
+            items = [f"{r['term']} - {r['definition']}" for r in self.results]
+            self.results_list.SetItems(items)
+            if items:
+                self.results_list.SetSelection(0)
+                self.on_select(None)
+                self.results_list.SetFocus()
+                ui.message(_("{count} entries found.").format(count=len(items)))
+            else:
+                self.detail_text.SetValue("")
+                ui.message(_("No results found."))
+        elif sel == 0 and not re.match(r"^[HG]\d+$", query.upper()) and not any("\u1200" <= c <= "\u137f" for c in query):
             self.mode = "analytical"
+            self.action_btn.SetLabel(_("Show Occurrences"))
             self.results = self.db.search_analytical(query, lang_filter="ALL", limit=150)
             items = []
             for e in self.results:
                 gloss = e.get("amharic_gloss") or ""
-                short_def = (e.get("strongs_def") or "")[:65]
+                sdef = (e.get("strongs_def") or "").strip()
                 lang_tag = "H" if e["lang"] == "H" else "G"
-                label = f"{e['en_word']} -> {e['id']} ({lang_tag}) {e.get('lemma', '')} [{e.get('translit', '')}] x{e['pair_count']} - {short_def}"
+                label = f"{e['en_word']} -> {e['id']} ({lang_tag}) {e.get('lemma', '')} [{e.get('translit', '')}] x{e['pair_count']} - {sdef}"
                 if gloss:
-                    label += f" | {gloss[:35]}"
+                    label += f" | {gloss}"
                 items.append(label)
             self.results_list.SetItems(items)
             if items:
@@ -829,15 +951,16 @@ class ConcordanceSearchDialog(wx.Dialog):
                 ui.message(_("No results found."))
         else:
             self.mode = "strongs"
+            self.action_btn.SetLabel(_("Show Occurrences"))
             lang_filter = "ALL" if sel in (0, 1) else ("H" if sel == 2 else "G")
             self.results = self.db.search_strongs(query, lang_filter=lang_filter, limit=150)
             items = []
             for e in self.results:
                 gloss = e.get("amharic_gloss") or ""
-                short_def = (e.get("strongs_def") or "")[:70]
-                label = f"{e['id']} {e.get('lemma', '')} [{e.get('translit', '')}] ({e['occurrences']}) - {short_def}"
+                sdef = (e.get("strongs_def") or "").strip()
+                label = f"{e['id']} {e.get('lemma', '')} [{e.get('translit', '')}] ({e['occurrences']}) - {sdef}"
                 if gloss:
-                    label += f" | {gloss[:40]}"
+                    label += f" | {gloss}"
                 items.append(label)
             self.results_list.SetItems(items)
             if items:
@@ -854,7 +977,13 @@ class ConcordanceSearchDialog(wx.Dialog):
         if idx == wx.NOT_FOUND or idx >= len(self.results):
             return
         entry = self.results[idx]
-        text = format_strongs_entry(entry, lang_mode="both")
+        if self.mode == "bible_dict":
+            text = f"{entry['term']}\n{'=' * 40}\n{_('Amharic Bible Dictionary')}:\n{entry['definition']}"
+            self.detail_text.SetValue(text)
+            self.detail_text.SetInsertionPoint(0)
+            return
+        bd_matches = self.db.get_bible_dict_matches(entry.get("amharic_gloss") or "")
+        text = format_strongs_entry(entry, lang_mode="both", bible_dict_matches=bd_matches)
         if self.mode == "analytical":
             prefix = _("Analytical match: '{word}' translated from {id} ({count} times)\n\n").format(
                 word=entry.get("en_word", ""),
@@ -863,10 +992,20 @@ class ConcordanceSearchDialog(wx.Dialog):
             )
             text = prefix + text
         self.detail_text.SetValue(text)
+        self.detail_text.SetInsertionPoint(0)
 
     def on_action(self, event):
         idx = self.results_list.GetSelection()
         if idx == wx.NOT_FOUND or idx >= len(self.results):
+            return
+        if self.mode == "bible_dict":
+            entry = self.results[idx]
+            wx.MessageBox(
+                entry["definition"],
+                f"{entry['term']} - {_('Amharic Bible Dictionary')}",
+                wx.OK | wx.ICON_INFORMATION,
+                parent=self,
+            )
             return
         dlg = OccurrencesDialog(self, self.bible_frame, self.db, self.results[idx])
         res = dlg.ShowModal()
