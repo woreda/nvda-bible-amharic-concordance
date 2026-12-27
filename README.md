@@ -3,7 +3,7 @@
 An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studying the Holy Scriptures in **Amharic** and **English (KJV)** (designed to support future additions of **Oromifa**, **Tigrigna**, and other **Amharic Bible versions**), bundled with an offline **Strong's Exhaustive Concordance** (Hebrew & Greek), a clean **Analytical Concordance Index** (built on Robert Young's analytical method: subdividing each English KJV word into every distinct Hebrew/Greek root behind it), an **Amharic Bible Dictionary** (`fasik1377`, Ge'ez letters `ሀ`–`መ`), a clean **English–Amharic lexicon** (`ahun.sqlite`), **Bookmarks & Notes**, **Dual-Language Verse Peek**, and **Amharic Book Names & Go-To Abbreviations**.
 
 **Add-on Name:** `ethiopic-bible`  
-**Version:** `2026.12.28`  
+**Version:** `2026.12.28.1`  
 **Minimum NVDA Version:** `2024.1.0` | **Last Tested:** `2026.1`  
 **Repository:** [woreda/nvda-bible-amharic-concordance](https://github.com/woreda/nvda-bible-amharic-concordance)
 
@@ -15,7 +15,7 @@ An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studyin
 
 ## Download & Installation
 
-1. Download **`ethiopic-bible-2026.12.28.nvda-addon`** from the [Releases](https://github.com/woreda/nvda-bible-amharic-concordance/releases/latest) page.
+1. Download **`ethiopic-bible-2026.12.28.1.nvda-addon`** from the [Releases](https://github.com/woreda/nvda-bible-amharic-concordance/releases/latest) page.
 2. Open the `.nvda-addon` file to install it in NVDA, then restart NVDA.
 3. Press **`NVDA+Z`** (or open **NVDA Menu → Tools → Ethiopic Bible**) to launch the Bible window. You can also customize the shortcut in **NVDA Menu → Preferences → Input Gestures → Tools**.
 
@@ -34,6 +34,7 @@ An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studyin
   - **Analytical Concordance mode (Young's method):** Enter any English KJV word (e.g., `love`, `world`, `hell`, `spirit`, `created`) to see **every distinct Hebrew/Greek original word** translated as that English word, ranked by count, with clean UTF-8 lemma, transliteration, literal meaning, and Amharic meaning. Press `Enter` to list **full, untruncated verses** (Amharic + English KJV) for that root, plus a full-verse detail box for smooth word-by-word reading.
   - **Strong's Lexicon mode:** Search offline by Strong's ID (`H7225`, `G26`), Hebrew/Greek lemma, English keyword, or **Amharic keyword** (e.g., `ፍቅር`).
   - **Amharic Bible Dictionary mode (`መጽሐፍ ቅዱስ መዝገበ ቃላት`):** Search 194 theological Amharic Bible Dictionary entries (Ge'ez letters `ሀ`–`መ`) with Scripture references.
+  - **Display language selector:** Choose *Both (English & Amharic)*, *English only*, or *Amharic only* directly inside both the Search (`Ctrl+Shift+Y`) and Occurrences dialogs; switches live while keeping your selection.
 - **Analytical Root Occurrences:**
   - Select any Hebrew or Greek word inside the Concordance dialog to list up to 500 verses where that root appears and jump straight to any verse (`Enter` or `Ctrl+Enter` for a new tab).
 - **Dual-Language Verse Peek (`Ctrl+D`) & Bilingual Copy (`Ctrl+Shift+E`):**
@@ -75,6 +76,11 @@ An accessible [NVDA](https://www.nvaccess.org/) screen reader add-on for studyin
 | Show/hide verse numbers | `Ctrl+H` |
 | Font size up / down | `Ctrl++` / `Ctrl+-` |
 | Help / Close | `F1` / `Esc` or `Alt+F4` |
+
+## What's New in `2026.12.28.1`
+
+- **Display language choice in `Ctrl+Shift+Y` Search & Occurrences:** Added a **Display language** dropdown (**Both (English & Amharic)**, **English only**, **Amharic only**) to both `ConcordanceSearchDialog` (`Ctrl+Shift+Y`) and `OccurrencesDialog`. Changing the selection immediately updates the results list, detail box, summary, and full-verse reading box without needing to re-run the search, and carries your chosen language automatically into the Occurrences dialog.
+- **Fixed duplicate Amharic Colossians 1:15–16 text:** Merged the repeated verse text into a single combined entry **`15-16`** in `51. Colossians.json` instead of duplicating it across `15` and `16`. Updated `settings.py` and `bible_viewer.py` (`_parse_verse_key_range`, `_lookup_verse_in_chapter`) so combined verse ranges work cleanly across display, cursor/line navigation, verse announcements (even with verse numbers hidden), copying, reference validation, Concordance lookups, Dual-Language Verse Peek, and Reading Plans.
 
 ## What's New in `2026.12.28`
 

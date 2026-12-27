@@ -1,4 +1,4 @@
-# ethiopic-bible (Amharic & English) — Version 2026.12.28
+# ethiopic-bible (Amharic & English) — Version 2026.12.28.1
 
 An NVDA add-on (`ethiopic-bible`) for accessible study of the Holy Scriptures in **Amharic** and **English (KJV)** (built with future support for Oromifa, Tigrigna, and additional Amharic versions in mind), with built-in offline **Strong's Exhaustive Concordance** (Hebrew & Greek), a clean **Analytical Concordance Index** (Young's method: English words subdivided by distinct Hebrew/Greek roots), an **Amharic Bible Dictionary** (`ሀ`–`መ`), **full-verse occurrence display**, **Bookmarks & Notes**, **Dual-Language Verse Peek**, and **Amharic Book Names & Abbreviations**.
 
@@ -41,7 +41,7 @@ All concordance data is bundled locally in `globalPlugins/ethiopic_bible/bibleDa
 
 **Concordance & Study:**
 - **Open Strong's & Analytical Concordance for current verse:** `Ctrl+Shift+S`
-- **Search Analytical & Strong's Concordance:** `Ctrl+Shift+Y`
+- **Search Analytical & Strong's Concordance (with Display language selector: Both / English only / Amharic only):** `Ctrl+Shift+Y`
 - **Speak current verse in the other language (without switching):** `Ctrl+D`
 - **Copy current verse in both Amharic & English (KJV):** `Ctrl+Shift+E`
 - **Add / remove bookmark:** `Ctrl+B`

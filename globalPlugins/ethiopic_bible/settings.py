@@ -229,7 +229,20 @@ class Settings:
             return ""
         book_key = books[book_idx]
         ch_data = bible_data.get(book_key, {}).get(str(chapter), {})
-        return (ch_data.get(str(verse)) or "").strip()
+        target = str(verse)
+        if target in ch_data:
+            return (ch_data.get(target) or "").strip()
+        try:
+            v_num = int(verse)
+        except (TypeError, ValueError):
+            return ""
+        for k, val in ch_data.items():
+            if "-" in k:
+                parts = k.split("-", 1)
+                if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                    if int(parts[0]) <= v_num <= int(parts[1]):
+                        return (val or "").strip()
+        return ""
 
     def set_setting(self, key, value):
         self.settings[key] = value

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: ethiopic-bible 2026.12.28\n"
+"Project-Id-Version: ethiopic-bible 2026.12.28.1\n"
 "POT-Creation-Date: 2026-12-27 00:00+0300\n"
 "PO-Revision-Date: 2026-12-27 00:00+0300\n"
 "Last-Translator: Abate Tsegaye\n"

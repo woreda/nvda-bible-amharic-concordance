@@ -34,6 +34,37 @@ BOOK_ABBREVIATIONS_FILE = os.path.join(plugin_dir, "book_abbreviations.json")
 addonHandler.initTranslation()
 
 
+def _parse_verse_key_range(key):
+    """Parse a verse key like '15' or '15-16' into (start_int, end_int) or None."""
+    k = str(key).strip()
+    if k.isdigit():
+        n = int(k)
+        return (n, n)
+    if "-" in k:
+        parts = k.split("-", 1)
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+            return (int(parts[0]), int(parts[1]))
+    return None
+
+
+def _lookup_verse_in_chapter(chapter_data, verse_num):
+    """Return (actual_key, verse_text) for verse_num, matching combined keys like '15-16'."""
+    if not chapter_data:
+        return (None, "")
+    target = str(verse_num)
+    if target in chapter_data:
+        return (target, chapter_data[target])
+    try:
+        v_int = int(verse_num)
+    except (TypeError, ValueError):
+        return (None, "")
+    for k, text in chapter_data.items():
+        rng = _parse_verse_key_range(k)
+        if rng and rng[0] <= v_int <= rng[1]:
+            return (k, text)
+    return (None, "")
+
+
 class BibleTab:
     def __init__(self, settings, initial_state=None):
         self.settings = settings
@@ -940,7 +971,7 @@ class BibleFrame(wx.Frame):
 
                 cleaned_lines = []
                 for line in selected_lines:
-                    cleaned_line = re.sub(r'^\d+\.\s*', '', line).strip()
+                    cleaned_line = re.sub(r'^\d+(?:-\d+)?\.\s*', '', line).strip()
                     if cleaned_line:
                         cleaned_lines.append(cleaned_line)
 
@@ -952,7 +983,9 @@ class BibleFrame(wx.Frame):
                     verse_numbers = []
                     for verse_num, verse_text in chapter_data.items():
                         if verse_text.strip() in cleaned_lines:
-                            verse_numbers.append(int(verse_num))
+                            rng = _parse_verse_key_range(verse_num)
+                            if rng:
+                                verse_numbers.extend([rng[0], rng[1]])
 
                     verse_numbers.sort()
 
@@ -966,7 +999,7 @@ class BibleFrame(wx.Frame):
                         )
 
                 if self.show_verse_numbers:
-                    selected_text = re.sub(r"^\d+\.\s*", "", selected_text, flags=re.MULTILINE)
+                    selected_text = re.sub(r"^\d+(?:-\d+)?\.\s*", "", selected_text, flags=re.MULTILINE)
 
         else:
             current_verse = self.get_current_verse()
@@ -975,8 +1008,8 @@ class BibleFrame(wx.Frame):
                 if 0 <= selected_book_index < len(books):
                     book_key = books[selected_book_index]
                     chapter_data = self.current_tab.bible_data[book_key].get(chapter, {})
-                    selected_text = chapter_data.get(str(current_verse), "")
-                    verse_range = str(current_verse)
+                    actual_key, selected_text = _lookup_verse_in_chapter(chapter_data, current_verse)
+                    verse_range = actual_key or str(current_verse)
 
         if book_name and chapter and verse_range:
             reference = f"\n\n{book_name} {chapter}:{verse_range}"
@@ -1043,9 +1076,11 @@ class BibleFrame(wx.Frame):
 
             if "-" in verse_part:
                 verse_start, verse_end = map(int, verse_part.split("-"))
-                return str(verse_start) in chapter_data
+                actual_key, _text = _lookup_verse_in_chapter(chapter_data, verse_start)
+                return actual_key is not None
             else:
-                return verse_part in chapter_data
+                actual_key, _text = _lookup_verse_in_chapter(chapter_data, verse_part)
+                return actual_key is not None
 
         except:
             return False
@@ -1078,18 +1113,20 @@ class BibleFrame(wx.Frame):
             if is_range:
                 verse_start, verse_end = map(int, verse_part.split("-"))
                 verses = []
+                seen_keys = set()
                 for verse_num in range(verse_start, verse_end + 1):
-                    verse_str = str(verse_num)
-                    if verse_str in chapter_data:
-                        verses.append(f"{verse_str}. {chapter_data[verse_str]}")
+                    actual_key, text = _lookup_verse_in_chapter(chapter_data, verse_num)
+                    if actual_key and actual_key not in seen_keys:
+                        seen_keys.add(actual_key)
+                        verses.append(f"{actual_key}. {text}")
                 return "\n".join(verses)
             else:
-                verse_str = verse_part
-                if verse_str in chapter_data:
+                actual_key, text = _lookup_verse_in_chapter(chapter_data, verse_part)
+                if actual_key:
                     if include_verse_number:
-                        return f"{verse_str}. {chapter_data[verse_str]}"
+                        return f"{actual_key}. {text}"
                     else:
-                        return chapter_data[verse_str]
+                        return text
                 return ""
 
         except Exception as e:
@@ -1496,6 +1533,24 @@ class BibleFrame(wx.Frame):
         self.handle_book_selection(None)
         ui.message(new_book_name)
 
+    def _get_current_chapter_keys(self):
+        if not self.current_tab:
+            return []
+        bible_data = self.current_tab.bible_data
+        selected_book_index = self.book_combo.GetSelection()
+        selected_chapter_index = self.chapter_combo.GetSelection()
+        if selected_book_index == wx.NOT_FOUND or selected_chapter_index == wx.NOT_FOUND:
+            return []
+        books = list(bible_data.keys())
+        if not (0 <= selected_book_index < len(books)):
+            return []
+        selected_book_key = books[selected_book_index]
+        chapters = sorted(bible_data[selected_book_key].keys(), key=int)
+        if not (0 <= selected_chapter_index < len(chapters)):
+            return []
+        chapter_data = bible_data.get(selected_book_key, {}).get(chapters[selected_chapter_index], {})
+        return list(chapter_data.keys())
+
     def get_current_verse(self):
         current_pos = self.text_display.GetInsertionPoint()
         text_value = self.text_display.GetValue()
@@ -1503,7 +1558,7 @@ class BibleFrame(wx.Frame):
         lines = text_value.split('\n')
         adjusted_line_starts = []
         char_count = 0
-    
+
         for i, line in enumerate(lines):
             line_length = len(line) + 1
             if i == len(lines) - 1 and not text_value.endswith('\n'):
@@ -1512,43 +1567,63 @@ class BibleFrame(wx.Frame):
             adjusted_line_starts.append(adjusted_start)
             char_count += line_length
 
+        line_idx = 0
         for i, adjusted_start in enumerate(adjusted_line_starts):
             next_adjusted_start = adjusted_line_starts[i + 1] if i + 1 < len(adjusted_line_starts) else float('inf')
             if current_pos >= adjusted_start and current_pos < next_adjusted_start:
-                return i + 1
+                line_idx = i
+                break
 
-        return 1
+        keys = self._get_current_chapter_keys()
+        if 0 <= line_idx < len(keys):
+            rng = _parse_verse_key_range(keys[line_idx])
+            if rng:
+                return rng[0]
+        return line_idx + 1
 
     def set_cursor_to_verse_number(self, verse_number=None, verse_offset=0):
-        if verse_number is None:
-            verse_number = self.get_current_verse()
-
-        verse_number += verse_offset
-        verse_number = max(1, verse_number)
-
         text_value = self.text_display.GetValue()
         lines = text_value.split('\n')
+        non_empty_indices = [i for i, line in enumerate(lines) if line.strip()]
+        if not non_empty_indices:
+            return
+
+        keys = self._get_current_chapter_keys()
+        if verse_number is None:
+            current_pos = self.text_display.GetInsertionPoint()
+            cur_line_idx = 0
+            char_count = 0
+            for i, line in enumerate(lines):
+                line_length = len(line) + 1 if i < len(lines) - 1 or text_value.endswith('\n') else len(line)
+                if char_count <= current_pos < (char_count + line_length if i < len(lines) - 1 else float('inf')):
+                    cur_line_idx = i
+                    break
+                char_count += line_length
+            target_pos = 0
+            for pos, li in enumerate(non_empty_indices):
+                if li == cur_line_idx:
+                    target_pos = pos
+                    break
+            target_pos = max(0, min(len(non_empty_indices) - 1, target_pos + verse_offset))
+            target_line_idx = non_empty_indices[target_pos]
+        else:
+            target_verse = max(1, verse_number + verse_offset)
+            target_line_idx = None
+            if len(keys) == len(non_empty_indices):
+                for pos, k in enumerate(keys):
+                    rng = _parse_verse_key_range(k)
+                    if rng and rng[0] <= target_verse <= rng[1]:
+                        target_line_idx = non_empty_indices[pos]
+                        break
+            if target_line_idx is None:
+                pos = max(0, min(len(non_empty_indices) - 1, target_verse - 1))
+                target_line_idx = non_empty_indices[pos]
+
         char_count = 0
-        verse_count = 0
-
-        for i, line in enumerate(lines):
-            line_length = len(line) + 1
-            if i == len(lines) - 1 and not text_value.endswith('\n'):
-                line_length = len(line)
-            adjusted_start = char_count
-            if line.strip():
-                verse_count += 1
-                if verse_count == verse_number:
-                    self.text_display.SetInsertionPoint(adjusted_start)
-                    self.text_display.ShowPosition(adjusted_start)
-                    return
-
-            char_count += line_length
-
-        if lines:
-            last_line_start = adjusted_start if 'adjusted_start' in locals() else 0
-            self.text_display.SetInsertionPoint(last_line_start)
-            self.text_display.ShowPosition(last_line_start)
+        for i in range(target_line_idx):
+            char_count += len(lines[i]) + 1
+        self.text_display.SetInsertionPoint(char_count)
+        self.text_display.ShowPosition(char_count)
 
     def focus_and_speak_verse(self, verse_number=None, verse_offset=0):
         if verse_number is None:
@@ -1561,20 +1636,27 @@ class BibleFrame(wx.Frame):
 
         text_value = self.text_display.GetValue()
         lines = text_value.split('\n')
-        verse_count = 0
+        non_empty_lines = [line.strip() for line in lines if line.strip()]
+        keys = self._get_current_chapter_keys()
         verse_line = None
+        display_label = str(verse_number)
 
-        for line in lines:
-            if line.strip():
-                verse_count += 1
-                if verse_count == verse_number:
-                    verse_line = line.strip()
+        if len(keys) == len(non_empty_lines):
+            for pos, k in enumerate(keys):
+                rng = _parse_verse_key_range(k)
+                if rng and rng[0] <= verse_number <= rng[1]:
+                    verse_line = non_empty_lines[pos]
+                    display_label = k
                     break
+
+        if verse_line is None and non_empty_lines:
+            idx = max(0, min(len(non_empty_lines) - 1, verse_number - 1))
+            verse_line = non_empty_lines[idx]
 
         if verse_line:
             if self.show_verse_numbers:
-                clean_text = re.sub(r'^\d+\.\s*', '', verse_line)
-                ui.message(f"{verse_number}. {clean_text}")
+                clean_text = re.sub(r'^\d+(?:-\d+)?\.\s*', '', verse_line)
+                ui.message(f"{display_label}. {clean_text}")
             else:
                 ui.message(verse_line)
 
@@ -3460,20 +3542,21 @@ class ReadingPlanPanel(wx.Panel):
         if "-" in verse_part:
             start_verse, end_verse = map(int, verse_part.split("-"))
             verses = []
+            seen_keys = set()
             for verse in range(start_verse, end_verse + 1):
-                if str(verse) in chapter_data:
-                    verse_text = chapter_data[str(verse)]
+                actual_key, verse_text = _lookup_verse_in_chapter(chapter_data, verse)
+                if actual_key and actual_key not in seen_keys:
+                    seen_keys.add(actual_key)
                     if include_verse_number:
-                        verses.append(f"{verse}. {verse_text}")
+                        verses.append(f"{actual_key}. {verse_text}")
                     else:
                         verses.append(verse_text)
             return "\n".join(verses)
         else:
-            verse = int(verse_part)
-            if str(verse) in chapter_data:
-                verse_text = chapter_data[str(verse)]
+            actual_key, verse_text = _lookup_verse_in_chapter(chapter_data, verse_part)
+            if actual_key:
                 if include_verse_number:
-                    return f"{verse}. {verse_text}"
+                    return f"{actual_key}. {verse_text}"
                 else:
                     return verse_text
         return ""
